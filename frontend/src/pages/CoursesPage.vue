@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Search, Star } from 'lucide-vue-next'
 
 import { useCourses } from '../composables/useCourses'
 import { iconMap } from '../config/portal'
+import { courseCategories } from '../data/homeSections'
 const { keyword, courseCategory, filteredCourses, openCourse } = useCourses()
 </script>
 
@@ -19,7 +20,7 @@ const { keyword, courseCategory, filteredCourses, openCourse } = useCourses()
     <div class="toolbar">
       <div class="tabs">
         <button
-          v-for="cat in ['全部课程', '人工智能', '编程创造', '机器人', '创意设计']"
+          v-for="cat in ['全部课程', ...courseCategories]"
           :key="cat"
           :class="{ selected: courseCategory === cat }"
           @click="courseCategory = cat"

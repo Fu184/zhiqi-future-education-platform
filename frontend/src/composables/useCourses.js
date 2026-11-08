@@ -1,11 +1,21 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { featuredCourses } from '../data'
+import { courseCategories } from '../data/homeSections'
 import { demoStore as store } from '../stores/demo'
 import { api } from '../services/api'
 import { useUi } from './useUi'
 export function useCourses() {
+  const route = useRoute()
   const keyword = ref(''),
     courseCategory = ref('全部课程')
+  watch(
+    () => route.query.category,
+    (category) => {
+      courseCategory.value = courseCategories.includes(category) ? category : '全部课程'
+    },
+    { immediate: true },
+  )
   const { dialog, go, notify } = useUi()
   const filteredCourses = computed(() =>
     featuredCourses.filter(

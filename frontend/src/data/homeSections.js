@@ -15,7 +15,45 @@ import {
   GraduationCap,
   FlaskConical,
   MessagesSquare,
+  BrainCircuit,
+  Bot,
+  Palette,
 } from 'lucide-vue-next'
+
+export const courseCategories = ['人工智能', '编程创造', '机器人', '创意设计']
+export const homeCourseModules = [
+  {
+    title: '人工智能',
+    description: '认识 AI，探索机器学习与智能应用',
+    icon: BrainCircuit,
+    tone: 'blue',
+  },
+  {
+    title: '编程创造',
+    description: '从 Python 入门，动手编写互动程序',
+    icon: Code2,
+    tone: 'orange',
+  },
+  {
+    title: '机器人',
+    description: '了解传感与控制，完成机器人挑战',
+    icon: Bot,
+    tone: 'teal',
+  },
+  {
+    title: '创意设计',
+    description: '学习三维建模，把想象变成作品',
+    icon: Palette,
+    tone: 'purple',
+  },
+  {
+    title: '视频公开课',
+    description: '主题讲解与案例演示，拓展科技视野',
+    icon: Video,
+    tone: 'sky',
+    to: '/course-services/open-classes',
+  },
+].map((item) => ({ ...item, to: item.to || { path: '/courses', query: { category: item.title } } }))
 
 export const homeSections = [
   {

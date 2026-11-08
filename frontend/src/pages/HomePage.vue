@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ArrowRight } from 'lucide-vue-next'
 import HomeHero from '../components/home/HomeHero.vue'
 import { demoStore as store } from '../stores/demo'
-import { homeSections } from '../data/homeSections'
+import { homeCourseModules, homeSections } from '../data/homeSections'
+import { homeNewsSections, matchesNewsCategory, newsSections } from '../config/portal'
 import classroom from '../../img/classroom.jpg'
 import digitalLearning from '../../img/digital-learning.jpg'
 import engineering from '../../img/engineering.jpg'
@@ -14,16 +15,6 @@ import seminar from '../../img/seminar.jpg'
 const newsImages = [classroom, digitalLearning, seminar]
 const newsImageAlts = ['课堂教学场景示意', '数字化学习场景示意', '教学交流场景示意']
 const covers = {
-  '/course-services/online': {
-    src: digitalLearning,
-    alt: '通过电脑学习数字课程的场景示意',
-    label: '在线学习',
-  },
-  '/course-services/open-classes': {
-    src: classroom,
-    alt: '教师开展课堂教学的场景示意',
-    label: '公开课堂',
-  },
   '/products/tools': {
     src: engineering,
     alt: '工程实践设备与操作场景示意',
@@ -46,9 +37,14 @@ const centerIntroductions = {
   },
   teachers: { title: '教师专业发展', text: '从政策研读到课堂实施，连接教学资源与教研交流。' },
 }
-const newsItems = computed(() => store.news.slice(0, 6))
+const activeNewsSection = ref('center')
+const newsItems = computed(() =>
+  store.news
+    .filter((item) => matchesNewsCategory(item, newsSections[activeNewsSection.value]))
+    .slice(0, 6),
+)
 const newsSlides = computed(() =>
-  newsItems.value.slice(0, 3).map((item, index) => ({
+  store.news.slice(0, 3).map((item, index) => ({
     src: newsImages[index],
     alt: newsImageAlts[index],
     label: item.title,
@@ -68,25 +64,44 @@ const newsSlides = computed(() =>
             <h2 id="home-news-title">资讯中心</h2>
             <p>关注科技教育，了解平台最新动态</p>
           </div>
-          <RouterLink class="home-more" to="/news" aria-label="更多资讯"
+          <RouterLink
+            class="home-more"
+            :to="{ path: '/news', query: { section: activeNewsSection } }"
+            aria-label="更多资讯"
             >更多 <ArrowRight :size="16"
           /></RouterLink>
         </div>
-        <div v-if="newsItems.length" class="home-news-grid">
+        <div v-if="store.news.length" class="home-news-grid">
           <HomeHero :slides="newsSlides" variant="news" />
-          <div class="home-news-links">
-            <RouterLink
-              v-for="(item, index) in newsItems"
-              :key="item.id"
-              :to="{ path: '/news', query: { article: item.id } }"
-              :class="['home-news-link', { 'home-news-lead': index === 0 }]"
-            >
-              <span class="news-link-category">{{ item.category }}</span>
-              <strong>{{ item.title }}</strong>
-              <p v-if="index === 0" class="news-link-excerpt">{{ item.excerpt }}</p>
-              <time>{{ item.date }}</time>
-              <ArrowRight :size="15" />
-            </RouterLink>
+          <div class="home-news-panel">
+            <div class="home-news-categories" role="group" aria-label="资讯分类">
+              <button
+                v-for="section in homeNewsSections"
+                :key="section.key"
+                :aria-pressed="activeNewsSection === section.key"
+                :class="{ active: activeNewsSection === section.key }"
+                @click="activeNewsSection = section.key"
+              >
+                {{ section.label }}
+              </button>
+            </div>
+            <div class="home-news-links" aria-live="polite">
+              <RouterLink
+                v-for="(item, index) in newsItems"
+                :key="item.id"
+                :to="{ path: '/news', query: { article: item.id } }"
+                :class="['home-news-link', { 'home-news-lead': index === 0 }]"
+              >
+                <span class="news-link-category">{{ item.category }}</span>
+                <strong>{{ item.title }}</strong>
+                <p v-if="index === 0" class="news-link-excerpt">{{ item.excerpt }}</p>
+                <time>{{ item.date }}</time>
+                <ArrowRight :size="15" />
+              </RouterLink>
+              <p v-if="!newsItems.length" class="home-empty">
+                该栏目暂无资讯，后续内容将在这里发布。
+              </p>
+            </div>
           </div>
         </div>
         <p v-else class="home-empty">暂无资讯，后续内容将在这里发布。</p>
@@ -107,7 +122,39 @@ const newsSlides = computed(() =>
             >更多 <ArrowRight :size="16"
           /></RouterLink>
         </div>
+        <template v-if="section.id === 'courses'">
+          <div class="home-course-links">
+            <RouterLink to="/course-services/online"
+              >在线精品课程 <ArrowRight :size="15"
+            /></RouterLink>
+            <RouterLink to="/courses">全部课程 <ArrowRight :size="15" /></RouterLink>
+          </div>
+          <div class="home-course-modules">
+            <RouterLink
+              v-for="(item, index) in homeCourseModules"
+              :key="item.title"
+              :to="item.to"
+              :class="['home-course-module', `course-module-${item.tone}`]"
+            >
+              <span class="course-module-number" aria-hidden="true">0{{ index + 1 }}</span>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+              <component
+                :is="item.icon"
+                class="course-module-icon"
+                :size="62"
+                :stroke-width="1.25"
+                aria-hidden="true"
+              />
+              <span class="course-module-action"
+                >{{ item.to === '/course-services/open-classes' ? '了解公开课' : '浏览课程' }}
+                <ArrowRight :size="17"
+              /></span>
+            </RouterLink>
+          </div>
+        </template>
         <div
+          v-else
           :class="[
             'home-center-body',
             { 'home-center-body-services': centerIntroductions[section.id] },
@@ -162,7 +209,7 @@ const newsSlides = computed(() =>
 
 <style scoped>
 .education-home {
-  background: #f3f5f7;
+  background: linear-gradient(180deg, #f2f7ff, #f7faff 75%);
   color: #293b51;
   padding: 24px 0 72px;
 }
@@ -181,7 +228,7 @@ const newsSlides = computed(() =>
   min-width: 0;
   background: #fff;
   padding: 26px;
-  border: 1px solid #dfe5eb;
+  border: 1px solid #e0e9f5;
 }
 .home-section-heading {
   display: flex;
@@ -190,13 +237,13 @@ const newsSlides = computed(() =>
   gap: 20px;
   margin-bottom: 24px;
   padding-bottom: 17px;
-  border-bottom: 2px solid #dce3eb;
+  border-bottom: 2px solid #e3edfc;
 }
 .home-section-heading h2 {
   margin: 0 0 8px;
   padding-left: 12px;
-  border-left: 4px solid #214f7d;
-  color: #203e5d;
+  border-left: 4px solid var(--brand-primary);
+  color: #183e7b;
   font-size: 23px;
   font-weight: 700;
   line-height: 1.3;
@@ -217,7 +264,7 @@ const newsSlides = computed(() =>
   padding: 8px 0 8px 12px;
 }
 .home-more:hover {
-  color: #2167a2;
+  color: var(--brand-primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -229,6 +276,38 @@ const newsSlides = computed(() =>
 }
 .home-news-grid :deep(.news-carousel .carousel-stage) {
   height: 280px;
+}
+.home-news-panel {
+  min-width: 0;
+}
+.home-news-categories {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e0e9f5;
+  margin-bottom: 18px;
+}
+.home-news-categories button {
+  position: relative;
+  flex: none;
+  border: 0;
+  padding: 0 0 13px;
+  background: transparent;
+  color: #60718b;
+  font-size: 14px;
+  font-weight: 600;
+}
+.home-news-categories button:hover,
+.home-news-categories button.active {
+  color: var(--brand-primary);
+}
+.home-news-categories button.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--brand-primary);
 }
 .home-news-links {
   min-width: 0;
@@ -375,32 +454,137 @@ const newsSlides = computed(() =>
   color: #728ba5;
   flex: none;
 }
-.home-center-courses .home-topic-card {
+.home-center-courses {
+  padding: 32px;
+  border-top: 4px solid var(--brand-primary);
+  background: linear-gradient(135deg, #e9f3ff, #fff 65%);
+  box-shadow: 0 8px 28px #2365e80c;
+}
+.home-center-courses .home-section-heading h2 {
+  color: var(--brand-deep);
+  font-size: 28px;
+}
+.home-course-links {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: -6px 0 20px;
+  font-size: 13px;
+  color: var(--brand-deep);
+}
+.home-course-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-course-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-course-modules {
   display: grid;
-  grid-template-columns: 48% minmax(0, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
 }
-.home-center-courses .home-topic-cover {
-  height: 210px;
-}
-.home-center-courses .home-topic-copy {
-  align-items: flex-start;
+.home-course-module {
+  position: relative;
+  min-width: 0;
+  min-height: 285px;
+  overflow: hidden;
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 24px;
+  padding: 24px 20px;
+  color: #fff;
+  background: var(--module-background);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
-.home-center-courses .home-topic-copy h3 {
-  color: #203e5d;
-  font-size: 19px;
+.home-course-module:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 22px #193f7c26;
 }
-.home-center-courses .home-topic-copy > svg {
-  margin-top: 12px;
+.course-module-blue {
+  --module-background: linear-gradient(150deg, #347af0, #0c44c4);
+}
+.course-module-orange {
+  --module-background: linear-gradient(150deg, #e88a29, #b94d0a);
+}
+.course-module-teal {
+  --module-background: linear-gradient(150deg, #109fae, #006879);
+}
+.course-module-purple {
+  --module-background: linear-gradient(150deg, #a667d6, #7034a5);
+}
+.course-module-sky {
+  --module-background: linear-gradient(150deg, #268de4, #1454bf);
+}
+.course-module-number {
+  margin-bottom: 22px;
+  color: #fff;
+  opacity: 0.75;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.home-course-module h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.home-course-module p {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 76px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.course-module-icon {
+  position: absolute;
+  right: 18px;
+  bottom: 58px;
+  opacity: 0.35;
+}
+.course-module-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff66;
+  font-size: 12px;
+}
+.home-course-module:focus-visible {
+  outline: 3px solid var(--brand-deep);
+  outline-offset: 4px;
+}
+.home-center-products {
+  border-top: 3px solid var(--brand-sky);
+  background: linear-gradient(120deg, #edf7ff, #fff);
+}
+.home-center-products .home-section-heading h2 {
+  font-size: 25px;
 }
 .home-center-products .home-topic-card {
   display: grid;
-  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-columns: 38% minmax(0, 1fr);
+  background: #fff;
+  border-color: #ccdef5;
 }
 .home-center-products .home-topic-cover {
-  height: 170px;
+  height: 200px;
+}
+.home-center-products .home-topic-copy {
+  padding: 24px;
+}
+.home-center-products .home-topic-copy h3 {
+  color: #184f99;
+  font-size: 20px;
+}
+.home-center-products .home-topic-card:hover {
+  border-color: var(--brand-sky);
+  background: #f8fbff;
 }
 .home-center-products .topic-cover-label {
   display: none;
@@ -415,8 +599,8 @@ const newsSlides = computed(() =>
   min-width: 0;
   overflow: hidden;
   padding: 24px;
-  border-top: 3px solid #315d86;
-  background: #edf2f7;
+  border-top: 3px solid #5a8bd3;
+  background: #eef5ff;
 }
 .center-introduction > span {
   color: #203e5d;
@@ -458,8 +642,8 @@ const newsSlides = computed(() =>
   place-items: center;
   width: 52px;
   height: 52px;
-  background: #edf2f7;
-  color: #365f88;
+  background: var(--brand-light);
+  color: #356bb7;
   flex: none;
 }
 .home-center-body-services .home-topic-copy {
@@ -480,14 +664,11 @@ const newsSlides = computed(() =>
   height: 155px;
 }
 @media (max-width: 1100px) {
-  .home-center-courses .home-topic-card {
-    grid-template-columns: minmax(0, 1fr);
+  .home-course-module {
+    padding: 22px 16px;
   }
-  .home-center-courses .home-topic-cover {
-    height: 180px;
-  }
-  .home-center-courses .home-topic-copy {
-    padding: 20px;
+  .home-course-module h3 {
+    font-size: 20px;
   }
   .home-center-body-services {
     grid-template-columns: 195px minmax(0, 1fr);
@@ -501,6 +682,22 @@ const newsSlides = computed(() =>
   }
 }
 @media (max-width: 1000px) {
+  .home-course-modules {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .home-course-module {
+    grid-column: span 2;
+    min-height: 250px;
+  }
+  .home-course-module:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .home-news-categories {
+    gap: 16px;
+  }
+  .home-news-categories button {
+    font-size: 12px;
+  }
   .home-topic-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -558,25 +755,31 @@ const newsSlides = computed(() =>
   .home-topic-grid {
     gap: 14px;
   }
-  .home-center-courses .home-topic-cover,
   .home-center-products .home-topic-cover,
   .home-center-study-tours .home-topic-cover {
     height: 125px;
   }
-  .home-center-courses .home-topic-copy,
   .home-topic-copy {
     padding: 16px 12px;
     gap: 5px;
   }
-  .home-center-courses .home-topic-copy h3,
   .home-topic-copy h3 {
     font-size: 15px;
   }
   .home-topic-copy > svg {
     display: none;
   }
-  .home-center-courses .topic-cover-label {
-    display: none;
+  .home-center-courses .home-section-heading h2 {
+    font-size: 24px;
+  }
+  .home-center-products .home-section-heading h2 {
+    font-size: 22px;
+  }
+  .home-center-products .home-topic-copy {
+    padding: 18px;
+  }
+  .home-center-products .home-topic-copy h3 {
+    font-size: 17px;
   }
   .home-center-body-services .home-topic-card {
     align-items: flex-start;
@@ -589,10 +792,55 @@ const newsSlides = computed(() =>
     height: 40px;
   }
 }
-@media (max-width: 360px) {
-  .home-center-courses .home-topic-grid,
+@media (max-width: 500px) {
+  .home-course-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-course-module,
+  .home-course-module:nth-child(-n + 2) {
+    grid-column: auto;
+    min-height: 245px;
+    padding: 20px 16px;
+  }
+  .home-course-module:last-child {
+    grid-column: 1 / -1;
+    min-height: 195px;
+  }
+  .home-course-module:last-child p {
+    max-width: 65%;
+    margin-bottom: 32px;
+  }
   .home-center-products .home-topic-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .home-center-products .home-topic-card {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .home-center-products .home-topic-cover {
+    height: 100%;
+    min-height: 160px;
+  }
+  .home-course-links {
+    justify-content: flex-start;
+  }
+  .home-news-categories {
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .home-course-modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-course-module,
+  .home-course-module:nth-child(-n + 2),
+  .home-course-module:last-child {
+    grid-column: auto;
+    min-height: 215px;
+  }
+  .home-course-module p {
+    max-width: 65%;
+    margin-bottom: 40px;
   }
   .home-center-body-services .home-topic-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -605,8 +853,12 @@ const newsSlides = computed(() =>
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-topic-card {
+  .home-topic-card,
+  .home-course-module {
     transition: none;
+  }
+  .home-course-module:hover {
+    transform: none;
   }
 }
 </style>

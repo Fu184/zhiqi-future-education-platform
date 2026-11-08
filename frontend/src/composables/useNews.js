@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { demoStore as store } from '../stores/demo'
-import { newsSections, newsTabs } from '../config/portal'
+import { matchesNewsCategory, newsSections, newsTabs } from '../config/portal'
 export function useNews() {
   const route = useRoute(),
     keyword = ref(''),
@@ -9,7 +9,7 @@ export function useNews() {
   const filteredNews = computed(() =>
     store.news.filter(
       (item) =>
-        (newsCategory.value === '全部' || item.category === newsCategory.value) &&
+        matchesNewsCategory(item, newsCategory.value) &&
         `${item.title}${item.excerpt}`.includes(keyword.value.trim()),
     ),
   )

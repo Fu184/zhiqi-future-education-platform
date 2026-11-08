@@ -247,10 +247,10 @@ async function signOut() {
   background: #edf5ff;
 }
 .portal-navigation {
-  background: #214f7d;
+  background: var(--brand-primary);
   color: #fff;
-  border-top: 1px solid #214f7d;
-  border-bottom: 1px solid #173c61;
+  border-top: 1px solid var(--brand-primary);
+  border-bottom: 1px solid var(--brand-deep);
 }
 .portal-nav-list {
   width: min(1232px, calc(100% - 32px));
@@ -277,7 +277,7 @@ async function signOut() {
 .portal-nav-heading.active,
 .portal-nav-heading:hover {
   color: #fff;
-  background: #173d64;
+  background: var(--brand-deep);
 }
 .portal-nav-item {
   position: relative;

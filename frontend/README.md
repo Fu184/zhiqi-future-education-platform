@@ -37,6 +37,8 @@ Vue 3 + Vite + Vue Router。运行 `npm install`、`npm run dev`，构建 `npm r
 
 首页主轮播与资讯轮播由 `HomeHero.vue` 维护，主轮播位于居中的内容区，两侧留白。导航子菜单在选择、按 Escape 或失去焦点时收起。
 
+首页资讯提供中心新闻、行业动态、相关政策、通知公告四类筛选，“更多”保留当前栏目；分类定义及旧分类归集规则维护在 `src/config/portal.js`。行业动态或政策尚未录入时显示空状态。课程服务中心使用五个彩色模块，人工智能、编程创造、机器人和创意设计直达 `/courses?category=类别`，视频公开课进入专题说明；模块与课程分类维护在 `src/data/homeSections.js`。导航与 Logo 共用 `src/style.css` 中的品牌色变量，产品区采用次一级强调样式。
+
 实际 URL 使用 hash，例如 `http://localhost:5173/#/users`。
 
 同类专题路由复用 `TopicPage.vue`，栏目定义与正文分别位于 `data/homeSections.js` 和 `data/topicContent.js`。`App.vue` 只组装布局、路由出口和全局通知；页面独有状态通过各自 composable 创建，离开页面后销毁。全局 provide/inject 只共享导航、通知和详情弹窗，不共享页面业务表单。

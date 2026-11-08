@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
 
 :root {
+  --brand-primary: #2365e8;
+  --brand-deep: #0c44c4;
+  --brand-sky: #39a8f5;
+  --brand-light: #edf4ff;
   font-family:
     'DM Sans',
     'Noto Sans SC',
@@ -110,7 +114,7 @@ h4 {
 }
 
 .brand-mark span {
-  background: #2365e8;
+  background: var(--brand-primary);
   border-radius: 3px 9px 3px 9px;
 }
 
@@ -120,12 +124,12 @@ h4 {
 }
 
 .brand-mark span:nth-child(3) {
-  background: #0c44c4;
+  background: var(--brand-deep);
   border-radius: 9px 3px 9px 3px;
 }
 
 .brand-mark span:nth-child(4) {
-  background: #39a8f5;
+  background: var(--brand-sky);
 }
 
 .brand-copy {

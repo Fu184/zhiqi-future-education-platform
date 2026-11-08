@@ -35,8 +35,10 @@ export const nav = [
     label: '新闻资讯',
     path: '/news',
     children: [
+      { label: '中心新闻', path: '/news?section=center' },
+      { label: '行业动态', path: '/news?section=industry' },
       { label: '相关政策', path: '/news?section=policies' },
-      { label: '动态', path: '/news?section=updates' },
+      { label: '通知公告', path: '/news?section=announcements' },
     ],
   },
   {
@@ -78,13 +80,33 @@ export const nav = [
   },
 ]
 export const newsSections = {
+  center: '中心新闻',
+  industry: '行业动态',
+  announcements: '公告',
   activities: '相关活动',
   events: '赛事',
   policies: '政策',
   updates: '平台动态',
 }
+export const homeNewsSections = [
+  { key: 'center', label: '中心新闻' },
+  { key: 'industry', label: '行业动态' },
+  { key: 'policies', label: '相关政策' },
+  { key: 'announcements', label: '通知公告' },
+]
+// 旧新闻保留原分类，中心新闻汇集平台、教学与学校等动态。
+export function matchesNewsCategory(item, category) {
+  if (category === '全部') return true
+  if (category === '中心新闻')
+    return ['中心新闻', '平台动态', '教学新闻', '学校新闻', '相关活动', '赛事'].includes(
+      item.category,
+    )
+  return item.category === category
+}
 export const newsTabs = [
   '全部',
+  '中心新闻',
+  '行业动态',
   '相关活动',
   '赛事',
   '政策',
