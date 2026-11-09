@@ -34,7 +34,7 @@ const {
         <h1>用户管理</h1>
         <p>
           {{ store.user?.roleLabel }} ·
-          {{ store.user?.role === 'admin' ? '管理全部平台账号' : '管理自己名下的账号' }}
+          {{ store.user?.scopeLabel }}
         </p>
       </div>
       <div class="action-row">
@@ -267,6 +267,9 @@ const {
           @submit.prevent="confirmPurchase"
         >
           <h3>确认学习资料购买</h3>
+          <p class="muted">
+            仅在已通过线下核实真实收款后确认。初始或重置密码须由本人在下次登录时修改。
+          </p>
           <label class="form-field"
             >实际购买凭证编号<input
               v-model="editor.reference"

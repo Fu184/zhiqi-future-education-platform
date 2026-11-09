@@ -58,3 +58,108 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE TABLE IF NOT EXISTS operation_locks (
     lock_key VARCHAR(240) COLLATE utf8mb4_bin PRIMARY KEY
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Additive platform modules. Existing users and purchases are preserved.
+CREATE TABLE IF NOT EXISTS password_changes_required (
+    user_id BIGINT PRIMARY KEY,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_content (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ kind VARCHAR(30) NOT NULL, slug VARCHAR(160) NOT NULL, title VARCHAR(200) NOT NULL,
+ draft_data LONGTEXT NOT NULL, published_data LONGTEXT,
+ version BIGINT NOT NULL DEFAULT 1, published_version BIGINT NOT NULL DEFAULT 0,
+ live BOOLEAN NOT NULL DEFAULT FALSE, sort_order INT NOT NULL DEFAULT 0, published_sort_order INT NOT NULL DEFAULT 0,
+ created_by BIGINT NOT NULL, updated_by BIGINT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(kind,slug),
+ FOREIGN KEY (created_by) REFERENCES users(id),
+ FOREIGN KEY (updated_by) REFERENCES users(id),
+ INDEX content_public (kind,live,published_sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS content_revisions (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ content_id BIGINT NOT NULL, version BIGINT NOT NULL,
+ data_json LONGTEXT NOT NULL, actor_id BIGINT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(content_id,version),
+ FOREIGN KEY (content_id) REFERENCES site_content(id),
+ FOREIGN KEY (actor_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS media_assets (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ storage_key VARCHAR(80) NOT NULL UNIQUE, original_name VARCHAR(200) NOT NULL,
+ mime_type VARCHAR(100) NOT NULL, byte_size BIGINT NOT NULL, visibility VARCHAR(20) NOT NULL,
+ owner_id BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (owner_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS platform_events (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ actor_id BIGINT NOT NULL, action VARCHAR(50) NOT NULL,
+ target_kind VARCHAR(30) NOT NULL, target_id BIGINT NOT NULL, detail VARCHAR(500) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (actor_id) REFERENCES users(id),
+ INDEX events_time (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS teaching_tasks (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ owner_id BIGINT NOT NULL, course_id BIGINT,
+ title VARCHAR(200) NOT NULL, description LONGTEXT NOT NULL, due_at VARCHAR(16) NOT NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (owner_id) REFERENCES users(id),
+ FOREIGN KEY (course_id) REFERENCES site_content(id),
+ INDEX tasks_owner (owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS task_submissions (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ task_id BIGINT NOT NULL, student_id BIGINT NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'assigned', answer LONGTEXT, attachment_id BIGINT,
+ score INT, feedback VARCHAR(2000), reviewed_by BIGINT, version BIGINT NOT NULL DEFAULT 1,
+ submitted_at TIMESTAMP, reviewed_at TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(task_id,student_id),
+ FOREIGN KEY (task_id) REFERENCES teaching_tasks(id),
+ FOREIGN KEY (student_id) REFERENCES users(id),
+ FOREIGN KEY (attachment_id) REFERENCES media_assets(id),
+ FOREIGN KEY (reviewed_by) REFERENCES users(id),
+ INDEX submissions_student (student_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS learning_records (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT NOT NULL, course_id BIGINT NOT NULL,
+ completed_json LONGTEXT NOT NULL, favorite BOOLEAN NOT NULL DEFAULT FALSE,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,course_id),
+ FOREIGN KEY (user_id) REFERENCES users(id),
+ FOREIGN KEY (course_id) REFERENCES site_content(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS student_works (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ owner_id BIGINT NOT NULL, title VARCHAR(200) NOT NULL,
+ data_json LONGTEXT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending',
+ review_note VARCHAR(2000) NOT NULL DEFAULT '', recommended BOOLEAN NOT NULL DEFAULT FALSE,
+ reviewed_by BIGINT, version BIGINT NOT NULL DEFAULT 1, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (owner_id) REFERENCES users(id),
+ FOREIGN KEY (reviewed_by) REFERENCES users(id),
+ INDEX works_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS platform_orders (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT NOT NULL, product_id BIGINT NOT NULL,
+ product_title VARCHAR(200) NOT NULL, amount_fen BIGINT NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'pending', reference_no VARCHAR(100),
+ note VARCHAR(2000) NOT NULL DEFAULT '', confirmed_by BIGINT,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (user_id) REFERENCES users(id),
+ FOREIGN KEY (product_id) REFERENCES site_content(id),
+ FOREIGN KEY (confirmed_by) REFERENCES users(id),
+ INDEX orders_user (user_id),
+ INDEX orders_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS ai_usage (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT NOT NULL, model_name VARCHAR(100) NOT NULL,
+ status VARCHAR(20) NOT NULL, tokens_used BIGINT NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (user_id) REFERENCES users(id),
+ INDEX ai_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

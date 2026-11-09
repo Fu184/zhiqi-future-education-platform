@@ -82,10 +82,10 @@ export const nav = [
 export const newsSections = {
   center: '中心新闻',
   industry: '行业动态',
-  announcements: '公告',
+  announcements: '通知公告',
   activities: '相关活动',
   events: '赛事',
-  policies: '政策',
+  policies: '相关政策',
   updates: '平台动态',
 }
 export const homeNewsSections = [
@@ -96,17 +96,23 @@ export const homeNewsSections = [
 ]
 // 旧新闻保留原分类，中心新闻汇集平台、教学与学校等动态。
 export function matchesNewsCategory(item, category) {
+  if (category === '政策') category = '相关政策'
+  if (category === '公告') category = '通知公告'
   if (category === '全部') return true
   if (category === '中心新闻')
     return ['中心新闻', '平台动态', '教学新闻', '学校新闻', '相关活动', '赛事'].includes(
       item.category,
     )
-  return item.category === category
+  const actual =
+    item.category === '政策' ? '相关政策' : item.category === '公告' ? '通知公告' : item.category
+  return actual === category
 }
 export const newsTabs = [
   '全部',
   '中心新闻',
   '行业动态',
+  '相关政策',
+  '通知公告',
   '相关活动',
   '赛事',
   '政策',
@@ -188,7 +194,7 @@ export const infoPages = {
     title: '课程介绍',
     kicker: 'OUR COURSES',
     description: '查看平台目前展示的科技教育课程。',
-    body: '以下课程为当前前端演示内容，课程安排以正式发布的信息为准。',
+    body: '以下展示已发布的课程，具体章节和学习资料请进入课程查看。',
     action: '查看课程资源',
     target: '/courses',
     icon: BookOpen,

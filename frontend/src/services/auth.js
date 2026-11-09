@@ -2,11 +2,19 @@ import { authStore as store } from '../stores/auth'
 import { api } from './api'
 export const managementRoles = ['admin', 'principal', 'teacher']
 export const landingPage = (user) =>
-  user?.role === 'government'
-    ? '/government'
-    : managementRoles.includes(user?.role)
-      ? '/users'
-      : '/'
+  user?.passwordChangeRequired
+    ? '/account'
+    : user?.home ||
+      (user?.role === 'government'
+        ? '/government'
+        : user?.role === 'admin'
+          ? '/admin'
+          : managementRoles.includes(user?.role)
+            ? '/admin/teaching'
+            : '/account')
+const channel =
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('zhiqi-session') : null
+channel?.addEventListener('message', () => window.dispatchEvent(new Event('platform:auth-sync')))
 let checkedAt = 0,
   pending = null,
   generation = 0
@@ -15,6 +23,7 @@ export function setSession(user) {
   generation++
   store.user = user
   checkedAt = Date.now()
+  channel?.postMessage('changed')
 }
 export async function restoreSession({ force = false } = {}) {
   if (!force && Date.now() - checkedAt < 30000) return store.user
@@ -23,18 +32,19 @@ export async function restoreSession({ force = false } = {}) {
   pending = (async () => {
     try {
       const data = await api('/auth/me')
-      store.sessionError = ''
       if (started === generation) {
+        store.sessionError = ''
         store.user = data.user
         checkedAt = Date.now()
       }
     } catch (error) {
       if (error.status !== 401) {
-        store.sessionError = '无法验证登录状态，请检查网络或后端服务后重试。'
+        if (started === generation)
+          store.sessionError = '无法验证登录状态，请检查网络或后端服务后重试。'
         throw error
       }
-      store.sessionError = ''
       if (started === generation) {
+        store.sessionError = ''
         store.user = null
         checkedAt = Date.now()
       }

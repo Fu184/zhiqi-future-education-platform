@@ -38,14 +38,26 @@ final class ApiSecurityFilter extends OncePerRequestFilter {
         if (request.getRequestURI().startsWith("/api/")
                 && !List.of("GET", "HEAD").contains(request.getMethod())) {
             String contentType = request.getContentType();
+            boolean upload =
+                    request.getRequestURI().equals("/api/media")
+                            && "POST".equals(request.getMethod())
+                            && contentType != null
+                            && contentType
+                                    .toLowerCase(java.util.Locale.ROOT)
+                                    .startsWith("multipart/form-data");
             if (contentType == null
-                    || !contentType
-                            .toLowerCase(java.util.Locale.ROOT)
-                            .startsWith("application/json")) {
+                    || (!upload
+                            && !contentType
+                                    .toLowerCase(java.util.Locale.ROOT)
+                                    .startsWith("application/json"))) {
                 reject(response, 415, "请使用 application/json");
                 return;
             }
-            if (request.getContentLengthLong() > 16384) {
+            boolean contentWrite =
+                    request.getRequestURI().startsWith("/api/admin/content")
+                            || request.getRequestURI().startsWith("/api/learning/works");
+            long maxBytes = upload ? 33554432 : contentWrite ? 1048576 : 16384;
+            if (request.getContentLengthLong() > maxBytes) {
                 reject(response, 413, "请求内容过大");
                 return;
             }
@@ -70,6 +82,24 @@ final class ApiSecurityFilter extends OncePerRequestFilter {
         }
         var user = auth.authenticate(request);
         if (user != null) {
+            String path = request.getRequestURI();
+            boolean allowed =
+                    path.startsWith("/api/public/")
+                            || path.equals("/api/health")
+                            || List.of(
+                                            "/api/auth/me",
+                                            "/api/auth/options",
+                                            "/api/auth/password",
+                                            "/api/auth/logout")
+                                    .contains(path);
+            if (!allowed && auth.passwordChangeRequired(user.id())) {
+                response.setStatus(403);
+                response.setContentType("application/json;charset=UTF-8");
+                mapper.writeValue(
+                        response.getWriter(),
+                        Map.of("message", "请先修改初始或重置密码", "code", "PASSWORD_CHANGE_REQUIRED"));
+                return;
+            }
             var authentication =
                     new UsernamePasswordAuthenticationToken(
                             user,

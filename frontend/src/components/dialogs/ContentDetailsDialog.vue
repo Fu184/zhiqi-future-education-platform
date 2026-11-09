@@ -48,8 +48,7 @@ const { currentCourse, toggleFavorite, enroll } = useCourses()
         <h2>{{ dialog.item.title }}</h2>
         <p>{{ dialog.item.excerpt }}</p>
         <div class="article-body">
-          <p>{{ dialog.item.excerpt }}</p>
-          <p>更多详细内容可在新闻管理中补充发布。关注平台动态，一起发现科技教育的更多可能。</p>
+          <div class="content-prose">{{ dialog.item.body || dialog.item.excerpt }}</div>
         </div> </template
       ><template v-else-if="dialog.kind === 'work'"
         ><span class="kicker">STUDENT SHOWCASE</span>
@@ -62,8 +61,12 @@ const { currentCourse, toggleFavorite, enroll } = useCourses()
           <span>{{ dialog.item.type }}</span
           ><span>创作者：{{ dialog.item.author }}</span>
         </div>
+        <pre v-if="dialog.item.source" class="admin-source">{{ dialog.item.source }}</pre>
+        <div v-if="dialog.item.blocks?.length" class="content-prose">
+          {{ dialog.item.blocks.join('\n') }}
+        </div>
         <div class="notice-bar">
-          <CircleHelp :size="18" />作品文件与在线运行需要接入文件服务后展示。
+          <CircleHelp :size="18" />公开作品展示介绍；作者可在创作中心继续编辑和运行自己的作品。
         </div>
       </template>
     </div>

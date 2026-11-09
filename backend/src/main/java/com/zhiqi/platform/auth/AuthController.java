@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -56,7 +57,7 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse response) {
         var user = auth.login(input, request.getRemoteAddr());
-        auth.issueSession(user, response);
+        auth.replaceSession(user, request, response);
         return Map.of("user", users.publicUser(user));
     }
 
@@ -69,6 +70,47 @@ public class AuthController {
     @GetMapping("/me")
     Map<String, UserView> me(@AuthenticationPrincipal PlatformUser user) {
         return Map.of("user", users.publicUser(user));
+    }
+
+    @GetMapping("/options")
+    Map<String, Object> options() {
+        return Map.of(
+                "registrationAvailable",
+                sms.available(),
+                "roles",
+                java.util.Arrays.stream(com.zhiqi.platform.user.Role.values())
+                        .map(
+                                role ->
+                                        Map.of(
+                                                "role",
+                                                role.code(),
+                                                "label",
+                                                role.label(),
+                                                "scope",
+                                                role.scopeLabel(),
+                                                "capabilities",
+                                                role.capabilities(),
+                                                "home",
+                                                role.home()))
+                        .toList());
+    }
+
+    @PatchMapping("/profile")
+    Map<String, UserView> profile(
+            @AuthenticationPrincipal PlatformUser user,
+            @Valid @RequestBody Requests.Profile input) {
+        return Map.of("user", auth.profile(user.id(), input.name()));
+    }
+
+    @GetMapping("/sessions")
+    Object sessions(@AuthenticationPrincipal PlatformUser user, HttpServletRequest request) {
+        return auth.sessionList(user.id(), request);
+    }
+
+    @PostMapping("/sessions/revoke-others")
+    Object revokeOthers(@AuthenticationPrincipal PlatformUser user, HttpServletRequest request) {
+        auth.revokeOtherSessions(user.id(), request);
+        return Map.of("message", "其他登录会话已退出");
     }
 
     @PostMapping("/password")

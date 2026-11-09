@@ -1,0 +1,605 @@
+[
+  {
+    "kind": "section",
+    "slug": "courses",
+    "sortOrder": 0,
+    "data": {
+      "title": "课程服务中心",
+      "key": "courses",
+      "description": "共享优质课程资源，让学习与探索随时发生。",
+      "visible": true
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "course-services",
+    "sortOrder": 0,
+    "data": {
+      "title": "课程服务中心",
+      "path": "/course-services",
+      "summary": "共享优质课程资源，让学习与探索随时发生。",
+      "body": "共享优质课程资源，让学习与探索随时发生。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "course-services/online",
+    "sortOrder": 0,
+    "data": {
+      "title": "在线精品课程",
+      "path": "/course-services/online",
+      "summary": "编程、人工智能、机器人与创意设计课程。",
+      "body": "按学习主题与适用阶段了解课程，再根据学习基础选择合适的内容。课程目录提供人工智能、编程、机器人和三维设计等主题的介绍。\n\n课程选择\n先查看适用学段、课时与章节，确认课程内容是否符合学习需求。\n入门阶段优先选择与已有知识衔接的课程，再逐步开展项目实践。\n\n学习方法\n围绕一个具体问题记录思路，结合练习检验理解。\n完成作品后说明设计过程、遇到的问题和改进方向。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "course-services/open-classes",
+    "sortOrder": 0,
+    "data": {
+      "title": "视频公开课",
+      "path": "/course-services/open-classes",
+      "summary": "通过主题讲解和案例演示，拓展科技视野。",
+      "body": "视频公开课以主题讲解和案例演示帮助学习者了解科技知识。可从课程主题、学习目标和实践任务三个方面认识公开课内容。\n\n关注的内容\n科技知识的基本概念及其在生活中的应用。\n从问题提出、方案设计到结果验证的完整案例。\n\n观看与实践\n观看前列出希望了解的问题，观看时记录关键概念。\n结合可用材料尝试小型实践，并记录观察结果。\n\n当前尚未发布可播放的视频资源。课程目录可用于了解学习主题，具体视频与开放安排以栏目后续发布为准。"
+    }
+  },
+  {
+    "kind": "section",
+    "slug": "products",
+    "sortOrder": 1,
+    "data": {
+      "title": "产品服务中心",
+      "key": "products",
+      "description": "连接课程与实践，了解科技教育产品和配套资源。",
+      "visible": true
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "products",
+    "sortOrder": 1,
+    "data": {
+      "title": "产品服务中心",
+      "path": "/products",
+      "summary": "连接课程与实践，了解科技教育产品和配套资源。",
+      "body": "连接课程与实践，了解科技教育产品和配套资源。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "products/tools",
+    "sortOrder": 0,
+    "data": {
+      "title": "科技教育产品",
+      "path": "/products/tools",
+      "summary": "了解面向科技课堂的教学工具与实践器材。",
+      "body": "面向科技课堂的工具与器材选择，应从教学目标、适用年龄和课堂条件出发，兼顾操作安全、维护成本及课程衔接。\n\n选择参考\n确认器材与课程任务的关系，避免仅按功能数量选择。\n核对适用年龄、操作说明、安全要求和所需配套设备。\n\n使用准备\n根据班级人数、分组方式和场地条件安排设备。\n建立领取、检查、使用和归还记录，及时处理损耗。\n\n本页提供选用参考。具体型号、供应方、价格与服务条款需以核实后的产品资料为准。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "products/resources",
+    "sortOrder": 0,
+    "data": {
+      "title": "课程配套资源",
+      "path": "/products/resources",
+      "summary": "围绕学习主题，查找课程与实践资源。",
+      "body": "课程资源可围绕学习任务组织，包括主题介绍、活动说明、练习与作品评价参考。选择时应核对资源的适用阶段和使用条件。\n\n资源组织\n按学习主题、适用学段和实践任务建立资源清单。\n将知识讲解与实践任务对应，明确完成任务所需的材料。\n\n使用建议\n使用前查看作者、来源和授权范围，保留必要的署名。\n结合实际课堂调整任务难度，记录使用反馈。"
+    }
+  },
+  {
+    "kind": "section",
+    "slug": "competitions",
+    "sortOrder": 2,
+    "data": {
+      "title": "赛事中心",
+      "key": "competitions",
+      "description": "从赛事了解、成长规划到特长培养与等级考试。",
+      "visible": true
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "competitions",
+    "sortOrder": 2,
+    "data": {
+      "title": "赛事中心",
+      "path": "/competitions",
+      "summary": "从赛事了解、成长规划到特长培养与等级考试。",
+      "body": "从赛事了解、成长规划到特长培养与等级考试。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "competitions/services",
+    "sortOrder": 0,
+    "data": {
+      "title": "服务",
+      "path": "/competitions/services",
+      "summary": "赛事信息与参赛支持",
+      "body": "了解赛事时，可先核对主办单位、参赛对象、赛项规则及报名渠道，再决定是否参加。具体报名与结果以主办方发布为准。\n\n信息核对\n核对官方通知、参赛年龄、赛项要求、报名时间及费用说明。\n确认作品原创性、团队人数、材料格式和提交方式。\n\n参赛准备\n按赛程制定任务清单，保留设计、测试与修改记录。\n涉及未成年人时，由监护人与学校了解活动安排及安全要求。\n\n本站本栏目提供了解与准备指引，不替代主办方报名、审核或获奖认定。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "competitions/planning",
+    "sortOrder": 0,
+    "data": {
+      "title": "规划",
+      "path": "/competitions/planning",
+      "summary": "了解学习路径与升学规划",
+      "body": "成长规划应结合学生兴趣、知识基础与日常学习安排，重视持续学习和实践积累。参赛经历与升学录取之间不存在自动对应关系。\n\n形成学习路径\n从感兴趣的主题开始，逐步衔接基础课程、实践项目与成果表达。\n合理分配时间，定期回顾学习收获与困难。\n\n核对升学信息\n通过教育主管部门和招生学校核对当年的招生条件。\n区分课程学习、赛事参与、评价材料与正式招生要求。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "competitions/talents",
+    "sortOrder": 0,
+    "data": {
+      "title": "特长",
+      "path": "/competitions/talents",
+      "summary": "科技兴趣与特长培养",
+      "body": "科技特长培养重在兴趣、基础知识、动手实践和成果表达。可通过持续的主题学习形成可说明、可复现的项目成果。\n\n能力积累\n学习编程、建模或工程基础，理解工具适用的情境。\n围绕实际问题开展项目，记录失败尝试与改进过程。\n\n成果整理\n保存项目说明、设计稿、过程记录和个人贡献说明。\n明确引用资料与团队分工，尊重知识产权。\n\n不同地区与学校对科技特长的认定方式可能不同，应以当年正式文件为准。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "competitions/exams",
+    "sortOrder": 0,
+    "data": {
+      "title": "考试",
+      "path": "/competitions/exams",
+      "summary": "等级考试与备考信息",
+      "body": "了解等级考试时，应区分考试机构、证书用途、考试大纲与报名资格。学习与备考安排应以考试机构公布的信息为依据。\n\n报考前核对\n查看考试名称、组织机构、报名资格、时间及费用。\n了解证书的适用范围，核对成绩与证书查询渠道。\n\n备考安排\n依据大纲整理知识点，结合练习检验薄弱环节。\n留意准考证、证件要求和考场规定，提前安排出行。"
+    }
+  },
+  {
+    "kind": "section",
+    "slug": "teachers",
+    "sortOrder": 3,
+    "data": {
+      "title": "教师培养中心",
+      "key": "teachers",
+      "description": "围绕政策、教学与交流，支持教师专业成长。",
+      "visible": true
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "teacher-growth",
+    "sortOrder": 3,
+    "data": {
+      "title": "教师培养中心",
+      "path": "/teacher-growth",
+      "summary": "围绕政策、教学与交流，支持教师专业成长。",
+      "body": "围绕政策、教学与交流，支持教师专业成长。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "teacher-growth/policies",
+    "sortOrder": 0,
+    "data": {
+      "title": "科技教育政策研读",
+      "path": "/teacher-growth/policies",
+      "summary": "关注政策导向与教育实践",
+      "body": "围绕科技教育政策开展研读，先确认文件来源、发布机关与适用范围，再结合学校条件分析对课程与教学的要求。\n\n研读步骤\n记录发布机关、文号、发布日期和适用对象。\n区分总体目标、实施任务和具体要求，回到原文核对表述。\n\n联系教学实践\n将政策要求与课程目标、课时安排、师资和资源条件逐项对应。\n形成行动清单，记录实施问题与后续调整。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "teacher-growth/teaching",
+    "sortOrder": 0,
+    "data": {
+      "title": "课程实施",
+      "path": "/teacher-growth/teaching",
+      "summary": "课程设计与课堂教学支持",
+      "body": "课程实施可按目标、任务、资源、评价四个环节组织。将科技知识融入可完成的实践任务，关注学生的思考与改进过程。\n\n课前设计\n明确学生基础与学习目标，设计难度适当的实践任务。\n核对器材、场地、安全和分组安排，准备替代方案。\n\n课堂与评价\n鼓励学生提出问题、解释方案并记录验证过程。\n结合过程记录、作品说明与反思开展评价，调整后续教学。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "teacher-growth/research",
+    "sortOrder": 0,
+    "data": {
+      "title": "虚拟教研室",
+      "path": "/teacher-growth/research",
+      "summary": "教学交流与协同研修",
+      "body": "虚拟教研围绕具体教学问题组织交流。可结合课程设计、课堂观察和学生作品，开展有记录、有反馈的协同研修。\n\n教研议题\n从课堂中的实际困难确定议题，例如任务难度、分组协作或过程评价。\n会前准备教案、观察记录及脱敏后的作品材料。\n\n交流流程\n按问题介绍、案例讨论、方案调整和实践反馈组织活动。\n明确记录与后续跟进方式，分享材料时保护学生个人信息。\n\n本页为教研组织指引，当前不提供在线会议或教研室预约。实际活动安排以正式通知为准。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "teacher-growth/certificates",
+    "sortOrder": 0,
+    "data": {
+      "title": "资格证",
+      "path": "/teacher-growth/certificates",
+      "summary": "了解资格与认证相关信息",
+      "body": "教师资格与相关培训证书具有不同的颁发主体和适用范围。了解认证信息时，应核对主管部门与组织机构的正式要求。\n\n区分证书类型\n区分教师资格、职业资格、技能评价及培训结业证明。\n核对颁发机构、报考条件、评价方式和查询渠道。\n\n查询与核验\n以主管部门或考试机构网站公布的要求为准。\n涉及费用与培训时，提前了解合同、退费及证书用途。\n\n本平台不颁发教师资格证，也不承诺通过考试或取得认证。"
+    }
+  },
+  {
+    "kind": "section",
+    "slug": "study-tours",
+    "sortOrder": 4,
+    "data": {
+      "title": "研学中心",
+      "key": "study-tours",
+      "description": "走进企业、高校与科研院所，在交流中拓展视野。",
+      "visible": true
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "study-tours",
+    "sortOrder": 4,
+    "data": {
+      "title": "研学中心",
+      "path": "/study-tours",
+      "summary": "走进企业、高校与科研院所，在交流中拓展视野。",
+      "body": "走进企业、高校与科研院所，在交流中拓展视野。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "study-tours/enterprises",
+    "sortOrder": 0,
+    "data": {
+      "title": "企业",
+      "path": "/study-tours/enterprises",
+      "summary": "走近产业，了解科技应用",
+      "body": "企业研学可围绕生产流程、工程技术与职业认知设置学习任务，将课堂知识与实际应用联系起来。\n\n学习关注点\n观察技术如何服务生产，了解岗位分工与质量管理。\n围绕一个具体流程提出问题，整理技术应用案例。\n\n行前准备\n确认接待单位、参观范围、适龄要求及安全安排。\n了解拍摄与保密要求，遵守现场管理规定。\n\n本页为研学方向介绍，未表示已与任何企业建立合作。实际线路、接待与费用以正式发布为准。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "study-tours/universities",
+    "sortOrder": 0,
+    "data": {
+      "title": "高校",
+      "path": "/study-tours/universities",
+      "summary": "感受校园与学科探索",
+      "body": "高校研学可围绕学科认知、学习方法与校园文化展开，通过参观和交流了解不同学科的研究内容。\n\n学习任务\n提前了解学科方向，准备希望向教师或学生交流的问题。\n结合校园观察整理学科学习与日常生活的联系。\n\n参访准备\n通过学校公开渠道核对开放安排与预约要求。\n明确集合、交通、监护和参观纪律，保护个人信息。\n\n高校名称、开放区域与接待安排须经确认后发布，本页不构成招生或录取承诺。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "study-tours/institutes",
+    "sortOrder": 0,
+    "data": {
+      "title": "科研院所",
+      "path": "/study-tours/institutes",
+      "summary": "认识科研场景与研究方法",
+      "body": "科研院所研学可关注科学问题、研究方法与实验规范，理解从提出假设到证据验证的过程。\n\n观察与提问\n围绕研究主题了解实验方法、数据记录及结果分析。\n区分研究结论与推测，记录证据与尚待解决的问题。\n\n实验安全\n核对开放区域、适龄限制、预约与防护要求。\n未经许可不触碰实验器材，不采集或传播非公开资料。\n\n具体接待单位、开放项目与实验参与范围以经确认的活动通知为准。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "study-tours/experts",
+    "sortOrder": 0,
+    "data": {
+      "title": "专家面对面",
+      "path": "/study-tours/experts",
+      "summary": "交流提问，拓展科学视野",
+      "body": "专家交流可围绕一个明确主题开展。提前阅读相关资料、准备问题，有助于将交流收获转化为后续学习方向。\n\n交流准备\n围绕主题列出已知信息与希望进一步了解的问题。\n提问尽量具体，说明问题背景，尊重不同观点。\n\n交流之后\n整理关键观点、参考资料与后续行动，核对引用出处。\n录音、拍摄和公开传播前取得相关人员许可。\n\n嘉宾身份、交流主题与活动时间将在核实后发布；本页不表示已邀请特定专家。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "about",
+    "sortOrder": 0,
+    "data": {
+      "title": "关于我们",
+      "path": "/about",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "contact",
+    "sortOrder": 0,
+    "data": {
+      "title": "联系我们",
+      "path": "/contact",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "join",
+    "sortOrder": 0,
+    "data": {
+      "title": "加入我们",
+      "path": "/join",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "faculty",
+    "sortOrder": 0,
+    "data": {
+      "title": "师资介绍",
+      "path": "/faculty",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "course-intro",
+    "sortOrder": 0,
+    "data": {
+      "title": "课程介绍",
+      "path": "/course-intro",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "organization",
+    "sortOrder": 0,
+    "data": {
+      "title": "学校与机构",
+      "path": "/organization",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "privacy",
+    "sortOrder": 0,
+    "data": {
+      "title": "隐私说明",
+      "path": "/privacy",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "page",
+    "slug": "site-notice",
+    "sortOrder": 0,
+    "data": {
+      "title": "网站使用说明",
+      "path": "/site-notice",
+      "summary": "",
+      "body": "请填写并核实本页面的正式介绍内容。"
+    }
+  },
+  {
+    "kind": "course",
+    "slug": "course-1",
+    "sortOrder": 1,
+    "data": {
+      "title": "人工智能启蒙：让机器学会思考",
+      "category": "人工智能",
+      "level": "小学高年级",
+      "summary": "从生活里的 AI 出发，认识机器学习的基本概念，完成第一个智能小项目。",
+      "color": "purple",
+      "icon": "BrainCircuit",
+      "chapters": [
+        {
+          "title": "走近人工智能",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "图像识别初体验",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "训练我的分类器",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "创意项目实践",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        }
+      ],
+      "cover": ""
+    }
+  },
+  {
+    "kind": "course",
+    "slug": "course-2",
+    "sortOrder": 2,
+    "data": {
+      "title": "Python 编程：从零到创意作品",
+      "category": "编程创造",
+      "level": "初中",
+      "summary": "用有趣的案例掌握变量、条件与循环，编写属于自己的互动程序。",
+      "color": "blue",
+      "icon": "Code2",
+      "chapters": [
+        {
+          "title": "认识 Python",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "变量与输入输出",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "让程序做选择",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "做一款互动小游戏",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        }
+      ],
+      "cover": ""
+    }
+  },
+  {
+    "kind": "course",
+    "slug": "course-3",
+    "sortOrder": 3,
+    "data": {
+      "title": "机器人探索：感知与行动",
+      "category": "机器人",
+      "level": "小学",
+      "summary": "观察传感器与执行器如何配合，设计机器人的第一个挑战任务。",
+      "color": "orange",
+      "icon": "Bot",
+      "chapters": [
+        {
+          "title": "认识机器人",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "传感器的秘密",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "让机器人动起来",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "完成挑战任务",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        }
+      ],
+      "cover": ""
+    }
+  },
+  {
+    "kind": "course",
+    "slug": "course-4",
+    "sortOrder": 4,
+    "data": {
+      "title": "三维创意设计与打印",
+      "category": "创意设计",
+      "level": "初中",
+      "summary": "从空间想象到数字建模，动手设计一件可以制作的创意作品。",
+      "color": "green",
+      "icon": "Box",
+      "chapters": [
+        {
+          "title": "三维世界入门",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "基础造型",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "组合与修改",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        },
+        {
+          "title": "作品发布",
+          "body": "",
+          "video": "",
+          "attachment": ""
+        }
+      ],
+      "cover": ""
+    }
+  },
+  {
+    "kind": "news",
+    "slug": "news-1",
+    "sortOrder": 0,
+    "data": {
+      "title": "让科技教育更有温度：智启未来平台正式上线",
+      "category": "中心新闻",
+      "date": "2026-09-18",
+      "excerpt": "以课程、创作和实践为核心，连接学校、教师与每一位热爱探索的学生。",
+      "body": "以课程、创作和实践为核心，连接学校、教师与每一位热爱探索的学生。",
+      "cover": ""
+    }
+  },
+  {
+    "kind": "news",
+    "slug": "news-2",
+    "sortOrder": 0,
+    "data": {
+      "title": "项目式学习专题课程正式开放",
+      "category": "中心新闻",
+      "date": "2026-09-12",
+      "excerpt": "围绕真实问题开展跨学科学习，让创意从课堂走向生活。",
+      "body": "围绕真实问题开展跨学科学习，让创意从课堂走向生活。",
+      "cover": ""
+    }
+  },
+  {
+    "kind": "news",
+    "slug": "news-3",
+    "sortOrder": 0,
+    "data": {
+      "title": "新学期，一起开启科技探索之旅",
+      "category": "中心新闻",
+      "date": "2026-09-06",
+      "excerpt": "从编程到人工智能，为新学期准备更多有趣的学习体验。",
+      "body": "从编程到人工智能，为新学期准备更多有趣的学习体验。",
+      "cover": ""
+    }
+  },
+  {
+    "kind": "news",
+    "slug": "news-4",
+    "sortOrder": 0,
+    "data": {
+      "title": "关于平台学习空间试运行的通知",
+      "category": "通知公告",
+      "date": "2026-09-01",
+      "excerpt": "学习记录、任务提交和作品展示等功能已开放体验。",
+      "body": "学习记录、任务提交和作品展示等功能已开放体验。",
+      "cover": ""
+    }
+  },
+  {
+    "kind": "settings",
+    "slug": "site",
+    "sortOrder": 0,
+    "data": {
+      "title": "网站设置",
+      "name": "智启未来科技教育平台",
+      "operator": "",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "icp": "",
+      "policeRecord": "",
+      "logo": "",
+      "motto": "让每一个奇思妙想都有发生的可能"
+    }
+  }
+]

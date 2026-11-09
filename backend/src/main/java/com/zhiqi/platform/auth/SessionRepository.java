@@ -36,4 +36,26 @@ public class SessionRepository {
     public void removeExpired(long now) {
         jdbc.update("DELETE FROM sessions WHERE expires_at<=?", now);
     }
+
+    public java.util.List<java.util.Map<String, Object>> list(
+            long actor, String current, long now) {
+        return jdbc.query(
+                "SELECT token_hash,expires_at FROM sessions WHERE user_id=? AND expires_at>? ORDER"
+                        + " BY expires_at DESC",
+                (row, index) ->
+                        java.util.Map.<String, Object>of(
+                                "current",
+                                current.equals(row.getString("token_hash")),
+                                "expiresAt",
+                                row.getLong("expires_at"),
+                                "createdAt",
+                                row.getLong("expires_at")
+                                        - java.time.Duration.ofDays(7).toMillis()),
+                actor,
+                now);
+    }
+
+    public void deleteOthers(long actor, String current) {
+        jdbc.update("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", actor, current);
+    }
 }

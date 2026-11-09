@@ -1,4 +1,96 @@
 /* 登录注册、分级用户管理与政府数据页 */
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.account-facts {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 12px;
+  margin-block: 20px;
+}
+.account-facts dt {
+  color: #64748b;
+}
+.account-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account-center .account-form {
+  max-width: none;
+}
+.account-sessions {
+  margin-top: 24px;
+}
+.account-sessions li {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.role-permissions {
+  margin-top: 20px;
+}
+.role-permissions table {
+  min-width: 520px;
+}
+.role-permissions caption {
+  text-align: left;
+  margin-bottom: 12px;
+}
+.role-permissions .current-role {
+  background: #edf5ff;
+}
+.role-permissions td {
+  line-height: 1.7;
+}
+.login-help {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.login-help p {
+  margin-top: 10px;
+}
+.login-help summary,
+.account-sessions summary {
+  cursor: pointer;
+  color: #214f7d;
+}
+.learning-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 32px;
+  color: #2367b5;
+}
+.learning-record-list {
+  display: grid;
+  gap: 16px;
+}
+.learning-record-list article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.learning-record-list progress {
+  width: min(320px, 100%);
+  accent-color: #2367b5;
+}
+@media (max-width: 720px) {
+  .account-center > .section-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-record-list article {
+    align-items: start;
+    flex-direction: column;
+  }
+}
 .auth-tabs {
   display: flex;
   gap: 12px;

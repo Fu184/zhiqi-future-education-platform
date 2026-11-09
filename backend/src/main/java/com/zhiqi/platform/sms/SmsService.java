@@ -50,18 +50,24 @@ public class SmsService {
     public void validateConfiguration() {
         var config = properties.sms();
         if (properties.production()) {
-            check("webhook".equals(config.mode()), 500, "生产环境必须配置真实短信 webhook");
             check(
-                    Checks.hasText(config.secret())
-                            && config.secret().length() >= 32
-                            && validHttps(properties.publicOrigin()),
+                    "webhook".equals(config.mode()) || "disabled".equals(config.mode()),
                     500,
-                    "生产环境需设置至少 32 字符的 SMS_SECRET 和 HTTPS PUBLIC_ORIGIN");
+                    "生产环境请配置真实短信或关闭公开注册");
+            check(
+                    validHttps(properties.publicOrigin())
+                            && (!"webhook".equals(config.mode())
+                                    || (Checks.hasText(config.secret())
+                                            && config.secret().length() >= 32)),
+                    500,
+                    "生产环境需 HTTPS PUBLIC_ORIGIN，启用短信时 SMS_SECRET 至少 32 字符");
         }
         check(
-                "console".equals(config.mode()) || "webhook".equals(config.mode()),
+                "console".equals(config.mode())
+                        || "webhook".equals(config.mode())
+                        || "disabled".equals(config.mode()),
                 500,
-                "SMS_MODE 必须为 console 或 webhook");
+                "SMS_MODE 必须为 console、webhook 或 disabled");
         if ("webhook".equals(config.mode())) {
             check(
                     validHttps(config.webhookUrl()) && Checks.hasText(config.webhookToken()),
@@ -80,6 +86,7 @@ public class SmsService {
     }
 
     public Map<String, Object> send(String phone, String ip) {
+        check(available(), 503, "公开注册暂未开放，请联系管理员创建账号");
         limits.consume("sms-ip:" + ip, 20, 3600000);
         limits.consume("sms-phone:" + phone, 10, 86400000);
         String code = TokenCodec.code();
@@ -114,6 +121,7 @@ public class SmsService {
 
     // 调用方注册事务持有手机号锁；失败次数提交，成功创建与销毁验证码原子提交。
     public void verify(String phone, String code) {
+        check(available(), 503, "公开注册暂未开放，请联系管理员创建账号");
         var codeState = repository.find(phone);
         check(codeState != null, 400, "验证码过期或尝试次数已用完");
         check(
@@ -129,5 +137,9 @@ public class SmsService {
 
     public void consume(String phone) {
         repository.consume(phone);
+    }
+
+    public boolean available() {
+        return !"disabled".equals(properties.sms().mode());
     }
 }

@@ -9,8 +9,8 @@ import { demoStore as store } from '../stores/demo'
 const { dialog } = useUi()
 const route = useRoute()
 watch(
-  () => route.query.article,
-  (id) => {
+  () => [route.query.article, store.news],
+  ([id]) => {
     const item = store.news.find((item) => String(item.id) === String(id))
     if (item) dialog.value = { kind: 'news', item }
   },

@@ -1,10 +1,10 @@
-# 用户与认证 API
+# 平台后端 API
 
 Spring Boot 3.5.6 + Spring Security + Spring JDBC + H2 / MySQL，JDK 17+。启动类为 `src/main/java/com/zhiqi/platform/PlatformApplication.java`。无需额外安装数据库服务，默认 H2 文件数据库自动建表并持久化，也可按下面步骤切换 MySQL。
 
 ## 当前本机已完成的配置
 
-本机 MySQL 8.0.43 服务已运行，`zhiqi_platform` 数据库和全部 7 张表已建立；专用账号为 `zhiqi_app`，连接密码只存于 `backend/.env`。启动时自动启用 `dev,mysql`。运行 IDEA 共享配置或在 backend 工作目录直接运行 PlatformApplication 即可，不需要再执行建库操作。
+本机已有 MySQL 配置：数据库 `zhiqi_platform`、专用账号 `zhiqi_app`，连接密码只存于 `backend/.env`。当前结构共 18 张表，启动时自动创建缺失的表。运行 IDEA 共享配置或在 backend 工作目录直接运行 PlatformApplication。
 
 默认管理员：手机号 `13800000000`，密码 `DevAdmin123!`。已验证管理员登录、短信测试验证码注册、注册后会话和重新登录，以及账号实际写入 MySQL。测试账号已移除。
 
@@ -35,6 +35,7 @@ src/main/java/com/zhiqi/platform/
 ├─ auth/                      登录注册 Controller、会话、密码与限流
 ├─ user/                      用户 Controller、Service、Repository、角色和统计
 ├─ sms/                       验证码状态与真实短信网关
+├─ content/                   内容发布、素材、教学、作品、订单和 AI 网关
 ├─ config/                    Spring Security、请求过滤、管理员初始化与配置
 └─ common/                    校验与统一错误响应
 src/main/resources/
@@ -78,7 +79,7 @@ SMS_MODE=console
 PUBLIC_ORIGIN=http://localhost:5173
 ```
 
-上述连接参数用于本机开发。远程数据库按服务端证书配置 TLS，例如 sslMode=VERIFY_IDENTITY，并配置受信任证书；生产应用选择 prod,mysql，使用 HTTPS 和真实短信。可在 DATABASE_URL 中修改主机、端口、数据库名称。
+上述连接参数用于本机开发。远程数据库按服务端证书配置 TLS，例如 sslMode=VERIFY_IDENTITY，并配置受信任证书；生产选择 prod,mysql、HTTPS，并可用 SMS_MODE=disabled 关闭注册。可在 DATABASE_URL 中修改主机、端口、数据库名称。
 
 数据库和连接用户必须先创建，应用只自动建表。H2 中的账号和数据不会自动迁移到 MySQL；新库的管理员由初始化服务创建。导出的表结构为 [`sql/schema-mysql.sql`](sql/schema-mysql.sql)，与运行时的 src/main/resources/schema-mysql.sql 一致。已有 .env 的 profile 或 DATABASE_URL 不匹配时，优先核对启动日志显示的 profile 与数据库连接错误。
 
@@ -97,7 +98,7 @@ SMS_WEBHOOK_TOKEN=网关授权令牌
 
 SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone/code/expiresIn/purpose JSON 和 Bearer 令牌，在供应商接受发送后返回 2xx。供应商的原始 API 有独立的签名与模板协议，需要网关适配；阿里云/腾讯云的 AccessKey、模板 ID 不能直接作为通用 webhook 令牌使用。
 
-本地开发也可使用真实 webhook；上线时选择 spring.profiles.active=prod,mysql，配置 HTTPS PUBLIC_ORIGIN、真实网关、稳定随机 SMS_SECRET 和管理员强密码。供应商密钥只存后端或网关配置，前端无需改动。SMS_SECRET 是验证码 HMAC 密钥，SMS_WEBHOOK_TOKEN 是网关调用令牌，两者用途不同。
+本地开发也可使用真实 webhook；上线时选择 spring.profiles.active=prod,mysql，配置 HTTPS PUBLIC_ORIGIN 和管理员强密码。暂不接短信时设 SMS_MODE=disabled，公开注册和验证码发送关闭，已有账号登录和内部开户仍可使用。启用短信时再配置真实网关与稳定随机 SMS_SECRET。供应商密钥只存后端或网关配置，前端无需改动。SMS_SECRET 是验证码 HMAC 密钥，SMS_WEBHOOK_TOKEN 是网关调用令牌，两者用途不同。
 
 ## 配置
 
@@ -110,10 +111,13 @@ SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone
 | DATABASE_USERNAME / DATABASE_PASSWORD | H2 默认 sa / 空密码；MySQL 使用创建的应用账号和密码 |
 | ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME | 首次创建管理员；dev 默认 13800000000 / DevAdmin123!，prod 无默认值 |
 | ADMIN_ENABLED | 默认 true；已有管理员时可关闭首次初始化 |
-| SMS_MODE | console（仅开发测试）或 webhook |
+| SMS_MODE | disabled（关闭公开注册）、console（仅开发测试）或 webhook |
 | SMS_SECRET | 验证码 HMAC 密钥，生产至少 32 字符；保持稳定，修改会使现有验证码失效 |
 | SMS_WEBHOOK_URL / SMS_WEBHOOK_TOKEN | HTTPS 网关地址与 Bearer 授权令牌 |
 | PUBLIC_ORIGIN | 允许写操作的前端 Origin，生产必须为 HTTPS |
+| MEDIA_DIRECTORY | 素材目录，默认 ./data/media；与数据库配套备份 |
+| AI_WEBHOOK_URL / AI_WEBHOOK_TOKEN | 可选 HTTPS AI 网关与服务端令牌 |
+| AI_MODEL / AI_DAILY_LIMIT | 模型名与用户 24 小时额度，默认 learning-assistant / 30 |
 | SPRING_PROFILES_ACTIVE | IDEA/系统环境变量；MySQL 选择 dev,mysql 或 prod,mysql；.env 中用 spring.profiles.active |
 
 开发环境没有配置 PUBLIC_ORIGIN 时，仅接受与请求 Host 相同的 Origin、localhost:5173 或 127.0.0.1:5173。代理不能随意重写 Host。生产必须配置唯一的 HTTPS Origin；不要把 API 直接当成跨域接口使用。
@@ -132,6 +136,10 @@ SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone
 | POST | /api/auth/login | phone, password |
 | POST | /api/auth/logout | 退出并撤销当前会话 |
 | GET | /api/auth/me | 当前用户、角色、学习权限和名额使用情况 |
+| GET | /api/auth/options | 注册开放状态、六种角色权限及默认入口 |
+| PATCH | /api/auth/profile | 修改本人姓名；name |
+| GET | /api/auth/sessions | 本人有效会话，标注当前浏览器及到期时间，无令牌 |
+| POST | /api/auth/sessions/revoke-others | 撤销本人其他会话 |
 | POST | /api/auth/password | oldPassword, newPassword；撤销旧会话并签发当前新会话 |
 | GET | /api/users | page（默认 1）, pageSize（默认 20，最大 100）, search；按管理范围分页，返回 users/me/total/page/pageSize |
 | GET | /api/users/parents | role=principal 或 teacher, search；仅管理员查询有效上级，最多 50 条 |
@@ -165,6 +173,26 @@ PATCH 不支持机构、老师、管理员或政府角色互转，也不支持�
 
 默认持久化文件为工作目录下 `data/platform.mv.db`，从 backend 或共享 IDEA 配置启动时位于 backend/data。保留同一工作目录或设置绝对 DATABASE_URL，避免产生多套数据库。备份应使用 H2 一致性备份或停止服务后复制文件。使用 MySQL 时同时启用 mysql profile 选择对应的驱动和建表脚本。
 
-生产由 HTTPS 同域代理提供静态前端和 `/api`，后端默认仅监听回环地址。代理后当前 IP 限流使用直连代理地址，不读取用户可伪造的 X-Forwarded-For；多客户端共用代理时，应在可信网关另外配置真实客户端的限流。课程内容/资源下载服务尚未实现，后续接口必须继续调用同样的服务端学习权限检查。
+生产由 HTTPS 同域代理提供静态前端和 `/api`，后端默认仅监听回环地址。代理后当前 IP 限流使用直连代理地址，不读取用户可伪造的 X-Forwarded-For；多客户端共用代理时，应在可信网关另外配置真实客户端的限流。课程正文、学习文件、任务提交与个人作品均通过服务端权限校验；公开课程列表不返回受保护正文和附件。
 
 MySQL 适配已使用独立的 MySQL 8.0.43 实例及专用应用用户执行 13 项账号接口回归，包含短信状态、上下级权限、并发配额、购买和分页。测试不会读取或迁移原 H2 数据。默认 H2 仍可直接启动。
+
+## 内容与运营接口
+
+操作流程、人工退款语义、素材备份及 AI 网关协议见 [后台使用指南](../ADMIN_GUIDE.md)。后台首次可导入 43 条草稿，导入不会发布或覆盖已有内容。
+
+| 路径前缀 | 用途 |
+| --- | --- |
+| /api/public/content、/api/public/works | 已发布内容及审核通过作品 |
+| /api/admin/content | 草稿、发布、下架、版本恢复及初始内容导入 |
+| /api/media、/api/admin/media | 上传、受权限控制的下载、素材管理 |
+| /api/learning/courses、/api/learning/records | 受保护课程、章节进度和收藏 |
+| /api/teaching、/api/learning/tasks | 按层级布置任务、学生提交及批阅 |
+| /api/learning/works、/api/admin/works | 个人作品与审核推荐 |
+| /api/orders | 订单、凭证、人工确认与退款记录 |
+| /api/admin/dashboard、/api/admin/events | 实际统计与操作日志 |
+| /api/public/ai-status、/api/admin/ai、/api/learning/assistant | AI 状态、脱敏用量及可选网关请求 |
+
+内容编辑、发布和审核使用版本号防止覆盖新修改。上传单文件最大 30MB，常规 JSON 保持 16KB 限制，内容/作品接口按范围放宽。AI 网关未配置时返回不可用；真实供应商调用需配置后联调。
+
+`PlatformContentTest` 覆盖草稿发布与冲突、资源隔离、任务批阅、作品审核、价格快照、重复确认和未配置 AI。运行测试使用隔离 H2，不修改本机 MySQL 数据。

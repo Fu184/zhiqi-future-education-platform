@@ -1,6 +1,6 @@
 # 智启未来科技教育云平台
 
-Vue 3 + Vite 前端，Spring Boot 3.5.6 + Spring Security + Spring JDBC + H2 / MySQL 后端。登录、短信验证注册、六类用户、机构层级与名额管理、政府数据概览已接入后端。
+Vue 3 + Vite 前端，Spring Boot 3.5.6 + Spring Security + Spring JDBC + H2 / MySQL 后端。登录、分级用户、内容发布、素材、课程学习、教学批阅、作品审核、人工订单及运营统计均已接入后端。后台入口为 `http://localhost:5173/#/admin`，完整操作见 [后台使用指南](ADMIN_GUIDE.md)。
 
 本机 MySQL 数据库、表和专用用户已经建立，实际连接配置位于 `backend/.env`。在 IDEA 使用“Spring Boot 后端”配置或在 backend 工作目录运行启动类，会自动连接 MySQL。默认管理员 `13800000000` / `DevAdmin123!`。注册页面显示的测试验证码可以完成普通用户注册。
 
@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-访问 `http://localhost:5173/`。默认 dev 环境首次启动创建本地管理员：手机号 `13800000000`，密码 `DevAdmin123!`，登录后进入用户管理。无需先安装 MySQL，也无需复制 `.env` 才能本地启动。后端健康检查：`http://127.0.0.1:3001/api/health`。
+访问 `http://localhost:5173/`。默认 dev 环境首次启动创建本地管理员：手机号 `13800000000`，密码 `DevAdmin123!`，登录后进入后台工作台。未配置 MySQL 时可直接使用 H2，无需复制 `.env`。后端健康检查：`http://127.0.0.1:3001/api/health`。
 
 API 默认监听 `127.0.0.1:3001`，Vite 将 `/api` 转发到后端。H2 自动建表，持久化文件为工作目录下 `data/platform.mv.db`；使用共享配置或在 backend 启动时，位于 `backend/data/`。保持工作目录一致，避免读到不同数据库。可选复制 `backend/.env.example` 为 `.env` 或在 IDEA 设置环境变量，覆盖管理员、数据库和短信配置。创建后的账号不会随环境变量变更自动重置密码。
 
@@ -50,28 +50,31 @@ MySQL 配置：先按后端说明创建数据库和专用账号，将 `backend/.
 
 ## 短信与购买
 
-开发默认 `SMS_MODE=console`：界面显示测试验证码，**不会发送真实短信**。正式环境需设置 `SMS_MODE=webhook`、HTTPS 短信网关地址及令牌；网关负责调用阿里云、腾讯云等供应商，协议见 [backend/README.md](backend/README.md)。生产环境拒绝测试短信配置，也不会返回验证码。
+开发默认 `SMS_MODE=console`：界面显示测试验证码，**不会发送真实短信**。生产包默认 `SMS_MODE=disabled` 关闭公开注册，现有账号及分级创建不受影响。以后可配置 `SMS_MODE=webhook`、HTTPS 网关及令牌开启真实验证码注册；生产禁止测试验证码。
 
-公共注册必须验证短信。内部老师和学生账号由已认证的上级配置，使用初始密码登录，可在“账户设置”修改密码。机构、管理、政府角色无法通过公开注册获取。
+公开注册开放时必须验证短信。内部账号由有权限的上级创建，使用初始或重置密码登录后必须先修改密码。账户页支持姓名修改、权限说明、查看登录会话和退出其他登录。机构、管理、政府角色无法通过公开注册获取。
 
-尚未接入支付供应商：管理员在用户管理中填写已核实的真实购买凭证，确认后开通学习角色；凭证编号全局唯一，记录确认人和时间。也可由管理员直接调整普通/可学习角色，以处理人工权益修正。课程、新闻、作品、任务、AI 问答等仍为前端演示数据；政府页不把演示课程/作品数量当成后台实数。
+商城订单使用服务端价格快照。用户提交购买凭证，管理员线下核实后确认并开通学习权益；凭证全局唯一。退款操作仅记录已完成的人工退款，不转账或自动撤销角色。尚未接入支付供应商。AI 保留服务端 HTTPS 网关配置入口，未配置时明确提示不可用。
 
 ## 代码组织
 
-前端的布局、路由页面、业务 composable、认证状态和个人演示缓存分别存放；页面名称与 URL 的完整对照见前端说明。后端按 Controller / Service / Repository 分层，用户 DTO 与数据库记录分开，列表支持服务端分页，配额事务按机构加锁。项目根目录 `.editorconfig` 统一编码和缩进规则。
+前端的布局、路由页面、业务 composable、认证状态和服务端数据状态分别存放；页面名称与 URL 的完整对照见前端说明。后端按 Controller / Service / Repository 分层，用户 DTO 与数据库记录分开，列表支持服务端分页，配额事务按机构加锁。项目根目录 `.editorconfig` 统一编码和缩进规则。
 
-个人演示数据按用户 ID 隔离；旧版没有账号 ID 的浏览器缓存保留供备份，不自动分配给当前用户。
+内容草稿与发布版本分离；首次可在后台导入 43 条初始草稿，核实后逐条发布。个人作品、任务、学习进度和收藏保存到服务端，不读取旧浏览器演示缓存。素材目录须与数据库配套备份。
 
 ## 源码索引与验证
 
 - [frontend/README.md](frontend/README.md)：每个页面的 URL、名称和源码文件。
 - [backend/README.md](backend/README.md)：接口、配置、权限和部署说明。
+- [REVIEW_REPORT.md](REVIEW_REPORT.md)：完成范围、六类角色、验证结果和清理状态。
 - [H2 建表 SQL](backend/src/main/resources/schema.sql)、[MySQL 建表 SQL](backend/sql/schema-mysql.sql)及[数据库说明](backend/sql/README.md)。
 - 后端检查：在 `backend` 运行 `.\mvnw.cmd verify`（已安装 Maven 时也可 `mvn verify`）。
 - 前端构建：在 `frontend` 运行 `npm run build`。
 - 可选浏览器检查：`frontend/scripts/browser-smoke.mjs`，使用内存数据库，不改动正式账号。
 
-生产发布需同域反向代理 `/api` 至后端，使用 HTTPS，设置 `SPRING_PROFILES_ACTIVE=prod`、`PUBLIC_ORIGIN`、真实短信参数及管理员强密码。prod 不提供开发管理员默认值，并拒绝测试短信配置与已知开发密码。GitHub Pages 只能托管静态前端，无法独立提供后端功能。
+生产发布使用 HTTPS 同域代理 `/api`，配置 prod,mysql、实际 PUBLIC_ORIGIN 及管理员强密码。可关闭公开注册，不依赖验证码或 AI 服务。prod 拒绝开发密码，包括已有管理员的已知开发密码。构建后运行 `node scripts/package-production.mjs` 生成精简生产包，部署步骤见 [deploy/README.md](deploy/README.md)。GitHub Pages 无法独立提供后端功能。
+
+生成目录清理：`scripts/clean-generated.ps1` 默认只预览，核对运行包校验和后列出固定清理范围；加 `-Apply` 才删除开发依赖、截图和编译产物。实际配置、数据库、上传素材和源码保留。
 
 ## Git 文件范围与推送
 

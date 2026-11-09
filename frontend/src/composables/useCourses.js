@@ -4,6 +4,7 @@ import { featuredCourses } from '../data'
 import { courseCategories } from '../data/homeSections'
 import { demoStore as store } from '../stores/demo'
 import { api } from '../services/api'
+import { loadPersonal } from '../stores/platform'
 import { useUi } from './useUi'
 export function useCourses() {
   const route = useRoute()
@@ -30,24 +31,27 @@ export function useCourses() {
   function openCourse(id) {
     dialog.value = { kind: 'course', id }
   }
-  function toggleFavorite(id) {
-    const index = store.favorites.indexOf(id)
-    if (index >= 0) store.favorites.splice(index, 1)
-    else store.favorites.push(id)
-    notify(index >= 0 ? '已取消收藏' : '已加入收藏')
+  async function toggleFavorite(id) {
+    const favorite = !store.favorites.includes(id)
+    try {
+      await api(`/learning/courses/${id}/progress`, { method: 'POST', body: { favorite } })
+      await loadPersonal()
+      notify(favorite ? '已收藏课程' : '已取消收藏')
+    } catch (error) {
+      notify(error.message)
+    }
   }
   async function enroll(id) {
     try {
-      await api('/learning/access')
+      await api(`/learning/courses/${id}/progress`, { method: 'POST', body: {} })
+      await loadPersonal()
     } catch (error) {
       notify(error.message)
       if (error.status === 401) go('/login')
       return
     }
-    if (!store.enrolled.includes(id)) store.enrolled.push(id)
     dialog.value = null
-    notify('已加入我的学习，开始探索吧')
-    go('/tasks')
+    go(`/learn/${id}`)
   }
   return {
     keyword,

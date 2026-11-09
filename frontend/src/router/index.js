@@ -28,9 +28,15 @@ const routes = [
   { path: '/news', name: '新闻资讯', component: () => import('../pages/NewsPage.vue') },
   { path: '/courses', name: '课程资源', component: () => import('../pages/CoursesPage.vue') },
   {
+    path: '/learning',
+    name: '学习中心',
+    component: () => import('../pages/LearningCenterPage.vue'),
+    meta: { learning: true },
+  },
+  {
     path: '/tasks',
     name: '学习任务',
-    component: () => import('../pages/TasksPage.vue'),
+    component: () => import('../pages/LearningTasksPage.vue'),
     meta: { learning: true },
   },
   {
@@ -43,7 +49,7 @@ const routes = [
   {
     path: '/assignments',
     name: '作业表',
-    component: () => import('../pages/AssignmentsPage.vue'),
+    component: () => import('../pages/LearningTasksPage.vue'),
     meta: { learning: true },
   },
   {
@@ -61,9 +67,67 @@ const routes = [
   },
   {
     path: '/admin',
+    name: '工作台',
+    component: () => import('../pages/admin/AdminDashboardPage.vue'),
+    meta: { roles: ['admin'], adminShell: true },
+  },
+  {
+    path: '/admin/content/:kind',
     name: '内容管理',
-    component: () => import('../pages/ContentAdminPage.vue'),
-    meta: { roles: ['admin'] },
+    component: () => import('../pages/admin/AdminContentPage.vue'),
+    meta: { roles: ['admin'], adminShell: true },
+  },
+  {
+    path: '/admin/content/:kind/:id',
+    name: '编辑内容',
+    component: () => import('../pages/admin/AdminEditorPage.vue'),
+    meta: { roles: ['admin'], adminShell: true },
+  },
+  {
+    path: '/admin/media',
+    name: '素材库',
+    component: () => import('../pages/admin/AdminMediaPage.vue'),
+    meta: { roles: ['admin'], adminShell: true },
+  },
+  {
+    path: '/admin/teaching',
+    name: '任务与批阅',
+    component: () => import('../pages/admin/AdminTeachingPage.vue'),
+    meta: { roles: managementRoles, adminShell: true },
+  },
+  {
+    path: '/admin/users',
+    name: '用户与机构',
+    component: () => import('../pages/UserManagementPage.vue'),
+    meta: { roles: managementRoles, adminShell: true },
+  },
+  ...['works', 'orders', 'events', 'ai', 'progress'].map((mode) => ({
+    path: `/admin/${mode}`,
+    name: {
+      works: '作品审核',
+      orders: '购买订单',
+      events: '操作日志',
+      ai: 'AI 服务',
+      progress: '学习记录',
+    }[mode],
+    component: () => import('../pages/admin/AdminRecordsPage.vue'),
+    meta: {
+      roles: mode === 'progress' ? managementRoles : ['admin'],
+      adminShell: true,
+      recordMode: mode,
+    },
+  })),
+  {
+    path: '/learn/:id',
+    name: '课程学习',
+    component: () => import('../pages/LearningPage.vue'),
+    meta: { learning: true },
+  },
+  {
+    path: '/orders',
+    name: '我的订单',
+    component: () => import('../pages/OrdersPage.vue'),
+    meta: { authenticated: true },
   },
   {
     path: '/users',
@@ -103,7 +167,7 @@ const routes = [
     name: '网站使用说明',
     component: () => import('../pages/SiteInformationPage.vue'),
   },
-  { path: '/:pathMatch(.*)*', redirect: '/' },
+  { path: '/:pathMatch(.*)*', name: '页面', component: () => import('../pages/NotFoundPage.vue') },
 ]
 
 const router = createRouter({
@@ -120,6 +184,8 @@ router.beforeEach(async (to) => {
     if (to.meta.authenticated || to.meta.roles || to.meta.learning) return false
   }
   const user = store.user
+  if (user?.passwordChangeRequired && to.path !== '/account') return '/account'
+  if (user && to.path === '/login') return user.home || '/account'
   if (user?.role === 'government' && !['/government', '/account'].includes(to.path))
     return '/government'
   if ((to.meta.authenticated || to.meta.roles || to.meta.learning) && !user)

@@ -34,6 +34,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
         HttpMessageNotReadableException.class,
+        org.springframework.web.bind.MissingServletRequestParameterException.class,
+        org.springframework.web.multipart.support.MissingServletRequestPartException.class,
         org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
     })
     ResponseEntity<?> json(Exception error) {
@@ -48,6 +50,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<?> notFound(NoResourceFoundException error) {
         return ResponseEntity.status(404).body(Map.of("message", "接口不存在"));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<?> uploadTooLarge(Exception error) {
+        return ResponseEntity.status(413).body(Map.of("message", "文件过大，单个文件最大 30MB"));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

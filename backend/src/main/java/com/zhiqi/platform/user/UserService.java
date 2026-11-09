@@ -154,6 +154,7 @@ public class UserService {
                         parent,
                         teacherQuota,
                         studentQuota);
+        users.requirePasswordChange(id);
         users.audit(actor.id(), "create-user", id);
         return users.publicUser(users.find(id));
     }
@@ -204,7 +205,10 @@ public class UserService {
                 check(users.hasOtherAdmin(target.id()), 409, "不能停用最后一个管理员");
             }
         }
-        if (input.has("password")) passwordHash = replacementHash;
+        if (input.has("password")) {
+            passwordHash = replacementHash;
+            users.requirePasswordChange(target.id());
+        }
         if (input.has("teacherQuota")) {
             check(target.role() == Role.PRINCIPAL, 400, "仅校长拥有老师名额");
             teachers = Checks.quota(input.teacherQuota());
@@ -245,6 +249,7 @@ public class UserService {
                         students,
                         active,
                         target.createdAt()));
+        if (!active) users.revokeHierarchySessions(target.id());
         if (!active
                 || !phone.equals(target.phone())
                 || role != target.role()
@@ -326,6 +331,18 @@ public class UserService {
                             0,
                             0);
             users.audit(id, "bootstrap-admin", id);
+            if (properties.production()) users.requirePasswordChange(id);
         }
+    }
+
+    public void validateProductionAdministrators() {
+        var administrators = users.activeAdministrators();
+        check(!administrators.isEmpty(), 500, "生产环境至少需要一个有效管理员，请配置首次管理员");
+        for (var user : administrators)
+            check(
+                    !passwords.matches("DevAdmin123!", user.passwordHash())
+                            && !passwords.matches("ChangeThisPassword123!", user.passwordHash()),
+                    500,
+                    "管理员仍使用已知开发密码，请先在账户设置修改密码");
     }
 }

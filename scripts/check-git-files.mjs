@@ -28,6 +28,8 @@ const required = new Set([
   'frontend/vite.config.js', 'frontend/.prettierrc.json', 'frontend/README.md',
   'frontend/DSC_4070.jpg', '.run/Spring Boot Backend.run.xml',
   'scripts/check-git-files.mjs', '.githooks/pre-push', '.github/workflows/check-project.yml',
+  'ADMIN_GUIDE.md', 'REVIEW_REPORT.md', 'scripts/package-production.mjs',
+  'scripts/preview-production.mjs', 'scripts/clean-generated.ps1',
   '.github/workflows/deploy-pages.yml',
 ])
 function requireDirectory(directory) {
@@ -42,7 +44,7 @@ function requireDirectory(directory) {
     else required.add(path)
   }
 }
-for (const directory of ['frontend/src', 'frontend/scripts', 'backend/src', 'backend/sql']) requireDirectory(directory)
+for (const directory of ['frontend/src', 'frontend/scripts', 'backend/src', 'backend/sql', 'deploy']) requireDirectory(directory)
 if (existsSync(resolve(root, 'frontend/public'))) requireDirectory('frontend/public')
 const problems = []
 const present = new Set(snapshot)
@@ -52,7 +54,7 @@ for (const path of required) {
 function forbidden(path) {
   const name = path.split('/').at(-1)
   return /(^|\/)(node_modules|dist|target|build|coverage|\.vite|\.idea|\.vscode|__pycache__)(\/|$)/.test(path)
-    || /^(artifacts|data|backend\/data|frontend\/previews)\//.test(path)
+    || /^(artifacts|production|data|backend\/data|frontend\/previews)\//.test(path)
     || (name.startsWith('.env') && name !== '.env.example')
     || /\.(log|tmp|bak|swp|sqlite|sqlite3|pem|key|p12|pfx|jks)$/.test(name)
     || /\.(mv|trace|lock)\.db$/.test(name)

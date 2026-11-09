@@ -64,6 +64,7 @@ class PlatformApiTest {
     @Autowired PasswordEncoder passwords;
     @Autowired RateLimiter limits;
     @Autowired AuthService auth;
+    @Autowired com.zhiqi.platform.user.UserService accounts;
     @Autowired TransactionTemplate transactions;
     private Cookie admin;
     private long adminId;
@@ -131,7 +132,164 @@ class PlatformApiTest {
             throws Exception {
         var result = create(actor, role, extra);
         assertEquals(201, status(result), result.getResponse().getContentAsString());
-        return json(result).get("user");
+        var user = json(result).get("user");
+        // Existing hierarchy tests use accounts after their onboarding step.
+        users.finishPasswordChange(user.path("id").asLong());
+        return user;
+    }
+
+    @Test
+    void productionRejectsAdministratorsUsingKnownDevelopmentPasswords() {
+        assertDoesNotThrow(accounts::validateProductionAdministrators);
+        users.changePassword(adminId, passwords.encode("DevAdmin123!"));
+        assertThrows(ApiException.class, accounts::validateProductionAdministrators);
+    }
+
+    @Test
+    void initialAndResetPasswordsRequireChangeBeforeBusinessAccess() throws Exception {
+        var created = create(admin, "ordinary", Map.of());
+        assertEquals(201, status(created));
+        var user = json(created).path("user");
+        long id = user.path("id").asLong();
+        String phone = user.path("phone").asText();
+        var firstLogin = login(phone);
+        assertTrue(json(firstLogin).path("user").path("passwordChangeRequired").asBoolean());
+        var initial = cookie(firstLogin);
+        assertEquals(403, status(request("GET", "/orders", initial, null)));
+        assertEquals(
+                "PASSWORD_CHANGE_REQUIRED",
+                json(request("GET", "/auth/sessions", initial, null)).path("code").asText());
+        assertEquals(200, status(request("GET", "/auth/me", initial, null)));
+        assertEquals(
+                400,
+                status(
+                        request(
+                                "POST",
+                                "/auth/password",
+                                initial,
+                                Map.of("oldPassword", PASSWORD, "newPassword", PASSWORD))));
+        var changed =
+                request(
+                        "POST",
+                        "/auth/password",
+                        initial,
+                        Map.of("oldPassword", PASSWORD, "newPassword", "Personal-password-456"));
+        assertEquals(200, status(changed));
+        var current = cookie(changed);
+        assertEquals(401, status(request("GET", "/auth/me", initial, null)));
+        assertFalse(
+                json(request("GET", "/auth/me", current, null))
+                        .path("user")
+                        .path("passwordChangeRequired")
+                        .asBoolean());
+        assertEquals(200, status(request("GET", "/orders", current, null)));
+        assertEquals(
+                200, status(request("PATCH", "/users/" + id, admin, Map.of("password", PASSWORD))));
+        assertEquals(401, status(request("GET", "/auth/me", current, null)));
+        assertTrue(json(login(phone)).path("user").path("passwordChangeRequired").asBoolean());
+    }
+
+    @Test
+    void profileAndSessionManagementDoNotExposeTokensOrModifyOtherUsers() throws Exception {
+        var second = cookie(login("13800000000"));
+        var sessions = json(request("GET", "/auth/sessions", admin, null));
+        assertEquals(2, sessions.size());
+        assertFalse(sessions.toString().contains("token"));
+        assertEquals(
+                1,
+                java.util.stream.StreamSupport.stream(sessions.spliterator(), false)
+                        .filter(s -> s.path("current").asBoolean())
+                        .count());
+        var profile = request("PATCH", "/auth/profile", admin, Map.of("name", "新的管理员姓名"));
+        assertEquals(200, status(profile));
+        assertEquals("新的管理员姓名", json(profile).path("user").path("name").asText());
+        assertEquals(400, status(request("PATCH", "/auth/profile", admin, Map.of("name", " "))));
+        assertEquals(200, status(request("POST", "/auth/sessions/revoke-others", admin, Map.of())));
+        assertEquals(401, status(request("GET", "/auth/me", second, null)));
+        assertEquals(200, status(request("GET", "/auth/me", admin, null)));
+        var replaced =
+                request(
+                        "POST",
+                        "/auth/login",
+                        admin,
+                        Map.of("phone", "13800000000", "password", PASSWORD));
+        assertEquals(200, status(replaced));
+        assertEquals(401, status(request("GET", "/auth/me", admin, null)));
+        assertEquals(1, json(request("GET", "/auth/sessions", cookie(replaced), null)).size());
+    }
+
+    @Test
+    void disablingAndReenablingInstitutionDoesNotReviveOldStudentSessions() throws Exception {
+        var school = created(admin, "principal", Map.of("teacherQuota", 1, "studentQuota", 1));
+        var teacher =
+                created(
+                        admin,
+                        "teacher",
+                        Map.of("parentId", school.path("id").asLong(), "studentQuota", 1));
+        var student = created(admin, "learner", Map.of("parentId", teacher.path("id").asLong()));
+        var old = cookie(login(student.path("phone").asText()));
+        String path = "/users/" + school.path("id").asLong();
+        assertEquals(200, status(request("PATCH", path, admin, Map.of("active", false))));
+        assertEquals(401, status(request("GET", "/auth/me", old, null)));
+        assertEquals(200, status(request("PATCH", path, admin, Map.of("active", true))));
+        assertEquals(401, status(request("GET", "/auth/me", old, null)));
+        assertEquals(200, status(login(student.path("phone").asText())));
+    }
+
+    @Test
+    void allSixRolesHaveMatchingServerPermissionsAndLandingPages() throws Exception {
+        var options = json(request("GET", "/auth/options", null, null));
+        assertEquals(6, options.path("roles").size());
+        for (Role role : Role.values()) {
+            String phone = "1392000000" + role.ordinal();
+            users.insert(phone, role.label(), passwords.encode(PASSWORD), role, null, 0, 0);
+            var response = login(phone);
+            var session = cookie(response);
+            var user = json(response).path("user");
+            assertEquals(role.home(), user.path("home").asText());
+            assertEquals(role.canLearn(), user.path("canLearn").asBoolean());
+            assertEquals(
+                    role.canManage() ? 200 : 403,
+                    status(request("GET", "/users", session, null)),
+                    role.code());
+            assertEquals(
+                    role.canManage() ? 200 : 403,
+                    status(request("GET", "/teaching/tasks", session, null)),
+                    role.code());
+            assertEquals(
+                    role.canLearn() ? 200 : 403,
+                    status(request("GET", "/learning/access", session, null)),
+                    role.code());
+            assertEquals(
+                    role == Role.ADMIN ? 200 : 403,
+                    status(request("GET", "/admin/events", session, null)),
+                    role.code());
+            assertEquals(
+                    role == Role.ADMIN || role == Role.GOVERNMENT ? 200 : 403,
+                    status(request("GET", "/government/stats", session, null)),
+                    role.code());
+        }
+    }
+
+    @Test
+    void productionCanDisableRegistrationWithoutAllowingTestCodes() {
+        var config =
+                new PlatformProperties(
+                        true,
+                        "https://education.example",
+                        null,
+                        new PlatformProperties.Sms("disabled", "", "", ""));
+        var service = new SmsService(null, null, null, config, null, null);
+        assertDoesNotThrow(service::validateConfiguration);
+        assertFalse(service.available());
+        assertEquals(
+                503,
+                assertThrows(ApiException.class, () -> service.send("13900000123", "test"))
+                        .getStatus());
+        assertEquals(
+                503,
+                assertThrows(ApiException.class, () -> service.verify("13900000123", "123456"))
+                        .getStatus());
     }
 
     @Test
@@ -264,6 +422,7 @@ class PlatformApiTest {
                                 .orElseThrow())
                         .get("user");
         Cookie studentCookie = cookie(login(student.get("phone").asText()));
+        users.finishPasswordChange(student.path("id").asLong());
         assertEquals(200, status(request("GET", "/learning/access", studentCookie, null)));
         assertEquals(2, json(request("GET", "/users", teacherCookie, null)).get("users").size());
         assertEquals(0, json(request("GET", "/users", teacher2Cookie, null)).get("users").size());

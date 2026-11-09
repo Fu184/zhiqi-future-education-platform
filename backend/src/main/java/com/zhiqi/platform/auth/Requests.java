@@ -45,6 +45,9 @@ public final class Requests {
             Integer teacherQuota,
             Integer studentQuota) {}
 
+    public record Profile(
+            @NotBlank(message = "请输入姓名") @Size(max = 40, message = "姓名不超过 40 个字符") String name) {}
+
     public record Purchase(
             @NotBlank(message = "请输入实际购买凭证编号")
                     @Size(min = 3, max = 100, message = "购买凭证需为 3 至 100 个字符")

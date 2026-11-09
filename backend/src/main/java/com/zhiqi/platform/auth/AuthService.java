@@ -108,6 +108,46 @@ public class AuthService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void replaceSession(
+            PlatformUser user, HttpServletRequest request, HttpServletResponse response) {
+        String previous = tokenFrom(request);
+        if (previous != null) sessions.delete(TokenCodec.hash(previous));
+        issueSession(user, response);
+        users.audit(user.id(), "login", user.id());
+    }
+
+    public boolean passwordChangeRequired(long id) {
+        return users.passwordChangeRequired(id);
+    }
+
+    public java.util.List<java.util.Map<String, Object>> sessionList(
+            long actor, HttpServletRequest request) {
+        accounts.current(actor);
+        String token = tokenFrom(request);
+        return sessions.list(
+                actor, token == null ? "" : TokenCodec.hash(token), System.currentTimeMillis());
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void revokeOtherSessions(long actor, HttpServletRequest request) {
+        users.lockHierarchies(actor);
+        accounts.current(actor);
+        String token = tokenFrom(request);
+        check(token != null, 401, "请先登录");
+        sessions.deleteOthers(actor, TokenCodec.hash(token));
+        users.audit(actor, "logout-other-sessions", actor);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public com.zhiqi.platform.user.UserView profile(long actor, String name) {
+        users.lockHierarchies(actor);
+        accounts.current(actor);
+        users.changeName(actor, Checks.name(name));
+        users.audit(actor, "update-profile", actor);
+        return users.publicUser(users.find(actor));
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public PlatformUser changePassword(long id, Requests.Password input) {
         var candidate = accounts.current(id);
         check(
@@ -115,10 +155,15 @@ public class AuthService {
                 400,
                 "原密码错误");
         String hash = passwords.encode(Checks.password(input.newPassword()));
+        check(
+                !passwords.matches(input.newPassword(), candidate.passwordHash()),
+                400,
+                "新密码不能与原密码相同");
         users.lockHierarchies(id);
         var user = accounts.current(id);
         check(user.passwordHash().equals(candidate.passwordHash()), 409, "密码已变更，请重试");
         users.changePassword(id, hash);
+        users.finishPasswordChange(id);
         users.revokeSessions(id);
         users.audit(id, "change-password", id);
         return users.find(id);

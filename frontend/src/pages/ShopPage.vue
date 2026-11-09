@@ -1,55 +1,69 @@
 <script setup>
-import { ArrowRight, ShieldCheck, ShoppingBag } from 'lucide-vue-next'
-import { featuredCourses } from '../data'
-
-import { useShop } from '../composables/useShop'
-import { iconMap } from '../config/portal'
+import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { platform } from '../stores/platform'
+import { authStore } from '../stores/auth'
+import { api } from '../services/api'
 import { useUi } from '../composables/useUi'
-const { route } = useUi()
-const { cart, addCart } = useShop()
+const { go } = useUi()
+const error = ref(''),
+  busy = ref(false)
+async function buy(product) {
+  if (!authStore.user) return go('/login')
+  busy.value = true
+  error.value = ''
+  try {
+    await api('/orders', { method: 'POST', body: { productId: product.id } })
+    go('/orders')
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    busy.value = false
+  }
+}
 </script>
-
 <template>
   <section class="page-banner container">
     <div>
-      <span class="kicker">COURSE MARKETPLACE</span>
-      <h1>商品与课程</h1>
-      <p>为学校、老师和学生提供丰富的课程资源。</p>
+      <span class="kicker">商品与课程</span>
+      <h1>学习资源与服务</h1>
+      <p>了解学习权益，查看已发布商品和购买说明。</p>
     </div>
-    <ShoppingBag :size="124" :stroke-width="1" />
+    <RouterLink class="btn btn-outline" to="/orders">我的订单 →</RouterLink>
   </section>
   <section class="container page-body">
-    <div v-if="route.query.notice === 'learning-required'" class="notice-bar">
-      当前为普通账号，购买学习资料或由老师创建学习账号后可使用学习功能。
-    </div>
     <div class="notice-bar">
-      <ShieldCheck :size="18" /><span
-        >课程价格、订单和支付接口将在后端接入后启用；这里展示选课清单交互。</span
-      >
+      当前采用人工购买确认。创建订单后，请通过公布的联系渠道咨询，提交实际购买凭证，管理员核实后开通全站学习权益。
     </div>
-    <div class="section-top compact">
-      <div>
-        <h2>精选课程资源</h2>
-        <p>探索适合不同学习阶段的主题课程。</p>
-      </div>
-      <span class="cart-count"> <ShoppingBag :size="17" /> 选课清单 {{ cart.length }} </span>
-    </div>
+    <p v-if="error" class="form-error" role="alert">
+      {{ error }} <RouterLink to="/orders">查看我的订单</RouterLink>
+    </p>
     <div class="shop-grid">
-      <article v-for="course in featuredCourses" :key="course.id" class="shop-card">
-        <div :class="['shop-icon', course.color]">
-          <component :is="iconMap[course.icon]" :size="27" />
-        </div>
-        <span class="tag">{{ course.type }}</span>
-        <h3>{{ course.title }}</h3>
-        <p>{{ course.summary }}</p>
+      <article v-for="product in platform.products" :key="product.id" class="shop-card">
+        <img v-if="product.cover" :src="product.cover" :alt="product.title" class="product-cover" />
+        <h3>{{ product.title }}</h3>
+        <p>{{ product.description }}</p>
         <div>
-          <span>{{ course.lessons }} 课时 · {{ course.level }}</span
-          ><button @click="addCart(course.id)">
-            {{ cart.includes(course.id) ? '已加入' : '加入清单' }}
-            <ArrowRight :size="15" />
-          </button>
+          <strong>¥{{ (product.priceFen / 100).toFixed(2) }}</strong
+          ><button :disabled="busy" @click="buy(product)">创建购买订单 →</button>
         </div>
       </article>
     </div>
+    <p v-if="!platform.products.length" class="empty-state">
+      暂无已发布商品，学习账号和机构合作可通过网站公布的联系方式咨询。
+    </p>
   </section>
 </template>
+<style scoped>
+.product-cover {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+.shop-card p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>

@@ -160,14 +160,19 @@ public class UserRepository {
         args.add(pageSize);
         args.add((page - 1) * pageSize);
         var parentNames = new java.util.HashMap<Long, String>();
+        var required = new java.util.HashSet<Long>();
         var rows =
                 jdbc.query(
-                        "SELECT u.*, p.name AS parent_name FROM users u LEFT JOIN users p ON"
+                        "SELECT u.*, p.name AS parent_name, EXISTS(SELECT 1 FROM"
+                                + " password_changes_required pc WHERE pc.user_id=u.id) AS"
+                                + " password_required FROM users u LEFT JOIN users p ON"
                                 + " p.id=u.parent_id WHERE "
                                 + condition
                                 + " ORDER BY u.id DESC LIMIT ? OFFSET ?",
                         (row, index) -> {
                             parentNames.put(row.getLong("id"), row.getString("parent_name"));
+                            if (row.getBoolean("password_required"))
+                                required.add(row.getLong("id"));
                             return MAPPER.mapRow(row, index);
                         },
                         args.toArray());
@@ -176,7 +181,12 @@ public class UserRepository {
                 .map(
                         user -> {
                             int[] used = counts.getOrDefault(user.id(), new int[] {0, 0});
-                            return UserView.of(user, used[0], used[1], parentNames.get(user.id()));
+                            return UserView.of(
+                                    user,
+                                    used[0],
+                                    used[1],
+                                    parentNames.get(user.id()),
+                                    required.contains(user.id()));
                         })
                 .toList();
     }
@@ -251,11 +261,42 @@ public class UserRepository {
     public UserView publicUser(PlatformUser user) {
         var counts = usage(List.of(user.id())).getOrDefault(user.id(), new int[] {0, 0});
         var parent = user.parentId() == null ? null : find(user.parentId());
-        return UserView.of(user, counts[0], counts[1], parent == null ? null : parent.name());
+        return UserView.of(
+                user,
+                counts[0],
+                counts[1],
+                parent == null ? null : parent.name(),
+                passwordChangeRequired(user.id()));
+    }
+
+    public boolean passwordChangeRequired(long id) {
+        return count("SELECT COUNT(*) FROM password_changes_required WHERE user_id=?", id) > 0;
+    }
+
+    public void requirePasswordChange(long id) {
+        jdbc.update("DELETE FROM password_changes_required WHERE user_id=?", id);
+        jdbc.update("INSERT INTO password_changes_required(user_id) VALUES(?)", id);
+    }
+
+    public void finishPasswordChange(long id) {
+        jdbc.update("DELETE FROM password_changes_required WHERE user_id=?", id);
+    }
+
+    public void changeName(long id, String name) {
+        jdbc.update("UPDATE users SET name=? WHERE id=?", name, id);
     }
 
     public void revokeSessions(long id) {
         jdbc.update("DELETE FROM sessions WHERE user_id=?", id);
+    }
+
+    public void revokeHierarchySessions(long id) {
+        jdbc.update(
+                "DELETE FROM sessions WHERE user_id=? OR user_id IN (SELECT id FROM users WHERE"
+                        + " parent_id=? OR parent_id IN (SELECT id FROM users WHERE parent_id=?))",
+                id,
+                id,
+                id);
     }
 
     public void changePassword(long id, String hash) {
@@ -265,6 +306,10 @@ public class UserRepository {
     public boolean hasOtherAdmin(long id) {
         return count("SELECT COUNT(*) FROM users WHERE role='admin' AND active=TRUE AND id<>?", id)
                 > 0;
+    }
+
+    public List<PlatformUser> activeAdministrators() {
+        return jdbc.query("SELECT * FROM users WHERE role='admin' AND active=TRUE", MAPPER);
     }
 
     public boolean purchaseExists(String reference) {

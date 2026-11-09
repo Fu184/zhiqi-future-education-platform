@@ -36,8 +36,16 @@ public class SecurityConfig {
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         routes ->
-                                routes.requestMatchers(HttpMethod.GET, "/api/health")
+                                routes.requestMatchers(
+                                                HttpMethod.GET, "/api/health", "/api/auth/options")
                                         .permitAll()
+                                        .requestMatchers(
+                                                HttpMethod.GET, "/api/public/**", "/api/media/**")
+                                        .permitAll()
+                                        .requestMatchers("/api/admin/**")
+                                        .hasRole("ADMIN")
+                                        .requestMatchers("/api/teaching/**")
+                                        .hasAnyRole("ADMIN", "PRINCIPAL", "TEACHER")
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/auth/sms",

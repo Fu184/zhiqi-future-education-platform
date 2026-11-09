@@ -19,8 +19,17 @@ public record UserView(
         boolean canLearn,
         int teacherUsed,
         int studentUsed,
-        String parentName) {
-    public static UserView of(PlatformUser user, int teachers, int students, String parentName) {
+        String parentName,
+        boolean passwordChangeRequired,
+        String scopeLabel,
+        java.util.List<String> capabilities,
+        String home) {
+    public static UserView of(
+            PlatformUser user,
+            int teachers,
+            int students,
+            String parentName,
+            boolean passwordChangeRequired) {
         return new UserView(
                 user.id(),
                 user.phone(),
@@ -35,6 +44,10 @@ public record UserView(
                 user.role().canLearn(),
                 teachers,
                 students,
-                parentName);
+                parentName,
+                passwordChangeRequired,
+                user.role().scopeLabel(),
+                user.role().capabilities(),
+                user.role().home());
     }
 }

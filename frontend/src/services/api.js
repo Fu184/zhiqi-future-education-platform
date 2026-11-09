@@ -12,6 +12,15 @@ export async function api(path, options = {}) {
   if (!response.ok) {
     const error = new Error(data.message || '请求失败')
     error.status = response.status
+    error.code = data.code
+    if (
+      (response.status === 401 &&
+        !['/auth/login', '/auth/me', '/auth/register', '/auth/sms'].includes(path)) ||
+      data.code === 'PASSWORD_CHANGE_REQUIRED'
+    )
+      window.dispatchEvent(
+        new CustomEvent('platform:auth-required', { detail: { code: data.code } }),
+      )
     throw error
   }
   return data

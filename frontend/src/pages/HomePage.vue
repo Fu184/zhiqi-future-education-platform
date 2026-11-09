@@ -5,6 +5,40 @@ import { ArrowRight } from 'lucide-vue-next'
 import HomeHero from '../components/home/HomeHero.vue'
 import { demoStore as store } from '../stores/demo'
 import { homeCourseModules, homeSections } from '../data/homeSections'
+import { platform } from '../stores/platform'
+const visibleSections = computed(() =>
+  homeSections
+    .map((section, index) => {
+      const config = platform.sections.find((item) => item.key === section.id)
+      const configuredIndex = platform.sections.findIndex((item) => item.key === section.id)
+      return {
+        ...section,
+        title: config?.title || section.title,
+        description: config?.description ?? section.description,
+        visible: config?.visible !== false,
+        order: configuredIndex < 0 ? index + 100 : configuredIndex,
+        items: section.items.map((item) => {
+          const page = platform.pages.find((p) => p.path === item.path)
+          return {
+            ...item,
+            title: page?.title || item.title,
+            description: page?.summary ?? item.description,
+          }
+        }),
+      }
+    })
+    .filter((section) => section.visible)
+    .sort((a, b) => a.order - b.order),
+)
+const bannerSlides = computed(() =>
+  platform.banners.map((item) => ({
+    src: item.image,
+    alt: item.description || item.title,
+    label: item.title,
+    to: item.to || undefined,
+    position: '50% 50%',
+  })),
+)
 import { homeNewsSections, matchesNewsCategory, newsSections } from '../config/portal'
 import classroom from '../../img/classroom.jpg'
 import digitalLearning from '../../img/digital-learning.jpg'
@@ -14,7 +48,7 @@ import university from '../../img/university.jpg'
 import seminar from '../../img/seminar.jpg'
 const newsImages = [classroom, digitalLearning, seminar]
 const newsImageAlts = ['课堂教学场景示意', '数字化学习场景示意', '教学交流场景示意']
-const covers = {
+const defaultCovers = {
   '/products/tools': {
     src: engineering,
     alt: '工程实践设备与操作场景示意',
@@ -30,6 +64,15 @@ const covers = {
   '/study-tours/institutes': { src: laboratory, alt: '科研实验器具场景示意' },
   '/study-tours/experts': { src: seminar, alt: '专业人员交流场景示意' },
 }
+const covers = computed(() => ({
+  ...defaultCovers,
+  ...Object.fromEntries(
+    platform.pages.filter((p) => p.cover).map((p) => [p.path, { src: p.cover, alt: p.title }]),
+  ),
+}))
+const recommendedWorks = computed(() =>
+  platform.works.filter((work) => work.recommended).slice(0, 6),
+)
 const centerIntroductions = {
   competitions: {
     title: '赛事与成长支持',
@@ -45,7 +88,7 @@ const newsItems = computed(() =>
 )
 const newsSlides = computed(() =>
   store.news.slice(0, 3).map((item, index) => ({
-    src: newsImages[index],
+    src: item.cover || newsImages[index],
     alt: newsImageAlts[index],
     label: item.title,
     position: '50% 50%',
@@ -56,7 +99,7 @@ const newsSlides = computed(() =>
 
 <template>
   <div class="education-home">
-    <div class="container home-banner"><HomeHero /></div>
+    <div class="container home-banner"><HomeHero :slides="bannerSlides" /></div>
     <div class="container home-content">
       <section class="home-news" aria-labelledby="home-news-title">
         <div class="home-section-heading">
@@ -108,7 +151,7 @@ const newsSlides = computed(() =>
       </section>
 
       <section
-        v-for="section in homeSections"
+        v-for="section in visibleSections"
         :key="section.id"
         :class="['home-center', `home-center-${section.id}`]"
         :aria-labelledby="`${section.id}-title`"
@@ -201,6 +244,30 @@ const newsSlides = computed(() =>
               </div>
             </RouterLink>
           </div>
+        </div>
+      </section>
+      <section v-if="recommendedWorks.length" class="home-news">
+        <div class="home-section-heading">
+          <div>
+            <h2>创意作品推荐</h2>
+            <p>查看经过审核的学生创作。</p>
+          </div>
+          <RouterLink class="home-more" to="/works">全部作品 <ArrowRight :size="16" /></RouterLink>
+        </div>
+        <div class="home-topic-grid">
+          <RouterLink
+            v-for="work in recommendedWorks"
+            :key="work.id"
+            :to="`/works?work=${work.id}`"
+            class="home-topic-card"
+            ><div class="home-topic-copy">
+              <div>
+                <h3>{{ work.title }}</h3>
+                <p>{{ work.description }}</p>
+                <small>{{ work.author }} · {{ work.type }}</small>
+              </div>
+              <ArrowRight :size="17" /></div
+          ></RouterLink>
         </div>
       </section>
     </div>

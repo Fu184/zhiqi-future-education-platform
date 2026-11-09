@@ -1,10 +1,33 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { site } from '../config/site'
 import { ChevronDown, Search, UserRound } from 'lucide-vue-next'
 import { authStore as store } from '../stores/auth'
 import { nav } from '../config/portal'
+import { homeSections } from '../data/homeSections'
+import { platform } from '../stores/platform'
+const visibleNav = computed(() =>
+  nav
+    .filter((item) => {
+      const section = homeSections.find(
+        (s) => s.path === item.path || (s.id === 'courses' && item.path === '/courses'),
+      )
+      return !section || platform.sections.find((c) => c.key === section.id)?.visible !== false
+    })
+    .map((item) => {
+      const section = homeSections.find((s) => s.path === item.path)
+      const config = section && platform.sections.find((c) => c.key === section.id)
+      return {
+        ...item,
+        label: config?.title || item.label,
+        children: item.children?.map((child) => ({
+          ...child,
+          label: platform.pages.find((p) => p.path === child.path)?.title || child.label,
+        })),
+      }
+    }),
+)
 import { useUi } from '../composables/useUi'
 import { landingPage, logout } from '../services/auth'
 const { route, page, go, notify, isNavActive } = useUi()
@@ -46,10 +69,16 @@ async function signOut() {
     <header v-if="store.user?.role !== 'government'" class="site-header portal-header">
       <div class="header-inner container">
         <button class="brand" @click="navigate('/')" aria-label="返回首页">
-          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-          <span class="brand-copy"><strong>智启未来</strong><small>科技教育云平台</small></span>
+          <img v-if="site.logo" :src="site.logo" :alt="site.name" class="portal-custom-logo" />
+          <span v-else class="brand-mark"
+            ><span></span><span></span><span></span><span></span
+          ></span>
+          <span class="brand-copy"
+            ><strong>{{ site.name || '智启未来' }}</strong
+            ><small>科技教育云平台</small></span
+          >
         </button>
-        <p class="header-motto">让每一个奇思妙想都有发生的可能</p>
+        <p class="header-motto">{{ site.motto || '让每一个奇思妙想都有发生的可能' }}</p>
         <div class="header-actions">
           <button class="icon-button header-search" title="搜索课程" @click="navigate('/courses')">
             <Search :size="19" />
@@ -61,13 +90,23 @@ async function signOut() {
             <UserRound :size="17" /><span>{{ store.user?.name || '登录 / 注册' }}</span>
           </button>
           <button v-if="store.user" class="login-action" @click="navigate('/account')">账户</button>
+          <button v-if="store.user?.canLearn" class="login-action" @click="navigate('/learning')">
+            学习
+          </button>
+          <button
+            v-if="store.user && ['ordinary', 'learner'].includes(store.user.role)"
+            class="login-action"
+            @click="navigate('/orders')"
+          >
+            订单
+          </button>
           <button v-if="store.user" class="login-action" @click="signOut">退出</button>
         </div>
       </div>
       <nav class="portal-navigation" aria-label="主导航">
         <div class="container portal-nav-list">
           <div
-            v-for="(item, index) in nav"
+            v-for="(item, index) in visibleNav"
             :key="item.label"
             class="portal-nav-item"
             @pointerenter="
@@ -191,6 +230,12 @@ async function signOut() {
 </template>
 
 <style scoped>
+.portal-custom-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex: none;
+}
 .footer-information {
   display: flex;
   flex-wrap: wrap;
