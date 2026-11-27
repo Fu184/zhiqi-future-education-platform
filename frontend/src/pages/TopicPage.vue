@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowRight, ChevronRight } from 'lucide-vue-next'
+import { ArrowRight } from 'lucide-vue-next'
 import { homeSections } from '../data/homeSections'
 import { topicContent } from '../data/topicContent'
 import { featuredCourses } from '../data'
@@ -20,14 +20,6 @@ const content = computed(() => topicContent[route.path])
 
 <template>
   <div class="container topic-page">
-    <nav class="topic-breadcrumb" aria-label="当前位置">
-      <RouterLink to="/">首页</RouterLink><ChevronRight :size="14" />
-      <RouterLink v-if="topic" :to="section.path">{{ section.title }}</RouterLink>
-      <span v-else>{{ section.title }}</span>
-      <template v-if="topic"
-        ><ChevronRight :size="14" /><span>{{ topic.title }}</span></template
-      >
-    </nav>
     <header class="topic-heading">
       <h1>{{ topic?.title || section.title }}</h1>
       <p>{{ topic?.description || section.description }}</p>

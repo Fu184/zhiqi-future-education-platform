@@ -1,0 +1,312 @@
+[
+  {
+    "source": "1轮播图/d4ca41b020ec791b3fe69a6a199a34ee.jpg",
+    "original": "originals/home/banners/imagination.jpg",
+    "web": "banners/imagination.webp",
+    "crop": null,
+    "size": [
+      1920,
+      658
+    ]
+  },
+  {
+    "source": "2资讯/e7800fea406c2834c7b3c72f101fbaeb.jpg",
+    "original": "originals/home/news/hot-topics.jpg",
+    "web": "news/hot-topics.webp",
+    "crop": [
+      16,
+      189,
+      1537,
+      830
+    ],
+    "size": [
+      900,
+      379
+    ]
+  },
+  {
+    "source": "3课程服务/图一_画板 1.png",
+    "original": "originals/home/courses/artificial-intelligence.png",
+    "web": "courses/artificial-intelligence.webp",
+    "crop": [
+      603,
+      293,
+      2627,
+      3191
+    ],
+    "size": [
+      838,
+      1200
+    ]
+  },
+  {
+    "source": "3课程服务/图二_画板 1.png",
+    "original": "originals/home/courses/creative-programming.png",
+    "web": "courses/creative-programming.webp",
+    "crop": [
+      765,
+      208,
+      2349,
+      3278
+    ],
+    "size": [
+      619,
+      1200
+    ]
+  },
+  {
+    "source": "3课程服务/图三_画板 1.png",
+    "original": "originals/home/courses/robotics.png",
+    "web": "courses/robotics.webp",
+    "crop": [
+      311,
+      186,
+      1895,
+      3256
+    ],
+    "size": [
+      619,
+      1200
+    ]
+  },
+  {
+    "source": "3课程服务/图四_画板 1.png",
+    "original": "originals/home/courses/creative-design.png",
+    "web": "courses/creative-design.webp",
+    "crop": [
+      723,
+      122,
+      2307,
+      3192
+    ],
+    "size": [
+      619,
+      1200
+    ]
+  },
+  {
+    "source": "3课程服务/图五_画板 1.png",
+    "original": "originals/home/courses/open-classes.png",
+    "web": "courses/open-classes.webp",
+    "crop": [
+      690,
+      266,
+      2274,
+      3336
+    ],
+    "size": [
+      619,
+      1200
+    ]
+  },
+  {
+    "source": "4产品服务/1_画板 1.png",
+    "original": "originals/home/products/debugging.png",
+    "web": "products/debugging.webp",
+    "crop": [
+      308,
+      1014,
+      3385,
+      2748
+    ],
+    "size": [
+      900,
+      507
+    ]
+  },
+  {
+    "source": "4产品服务/2_画板 1.png",
+    "original": "originals/home/products/key-concepts.png",
+    "web": "products/key-concepts.webp",
+    "crop": [
+      187,
+      1066,
+      3270,
+      2754
+    ],
+    "size": [
+      900,
+      493
+    ]
+  },
+  {
+    "source": "4产品服务/3_画板 1.png",
+    "original": "originals/home/products/project-walkthrough.png",
+    "web": "products/project-walkthrough.webp",
+    "crop": [
+      308,
+      602,
+      3404,
+      2492
+    ],
+    "size": [
+      900,
+      497
+    ]
+  },
+  {
+    "source": "4产品服务/4_画板 1.png",
+    "original": "originals/home/products/code-optimization.png",
+    "web": "products/code-optimization.webp",
+    "crop": [
+      88,
+      635,
+      3165,
+      2304
+    ],
+    "size": [
+      900,
+      488
+    ]
+  },
+  {
+    "source": "5赛事中心/1_画板 1.png",
+    "original": "originals/home/competitions/growth-support.png",
+    "web": "competitions/growth-support.webp",
+    "crop": [
+      142,
+      212,
+      3303,
+      3379
+    ],
+    "size": [
+      900,
+      902
+    ]
+  },
+  {
+    "source": "5赛事中心/2_画板 1.png",
+    "original": "originals/home/competitions/services.png",
+    "web": "competitions/services.webp",
+    "crop": [
+      192,
+      246,
+      3362,
+      3385
+    ],
+    "size": [
+      900,
+      891
+    ]
+  },
+  {
+    "source": "5赛事中心/3_画板 1.png",
+    "original": "originals/home/competitions/talents.png",
+    "web": "competitions/talents.webp",
+    "crop": [
+      210,
+      231,
+      3371,
+      3370
+    ],
+    "size": [
+      900,
+      894
+    ]
+  },
+  {
+    "source": "5赛事中心/4_画板 1.png",
+    "original": "originals/home/competitions/planning.png",
+    "web": "competitions/planning.webp",
+    "crop": [
+      296,
+      202,
+      3458,
+      3341
+    ],
+    "size": [
+      900,
+      893
+    ]
+  },
+  {
+    "source": "5赛事中心/5_画板 1.png",
+    "original": "originals/home/competitions/exams.png",
+    "web": "competitions/exams.webp",
+    "crop": [
+      124,
+      221,
+      3327,
+      3360
+    ],
+    "size": [
+      900,
+      882
+    ]
+  },
+  {
+    "source": "6教师培养/706b96dd97d56c00f5ab92919b935515.png",
+    "original": "originals/home/teachers/policy-study.png",
+    "web": "teachers/policy-study.webp",
+    "crop": [
+      788,
+      666,
+      3285,
+      3712
+    ],
+    "size": [
+      900,
+      1098
+    ]
+  },
+  {
+    "source": "6教师培养/82191202831e002ec4df8442056c6896.png",
+    "original": "originals/home/teachers/course-teaching.png",
+    "web": "teachers/course-teaching.webp",
+    "crop": [
+      539,
+      852,
+      3754,
+      3756
+    ],
+    "size": [
+      900,
+      813
+    ]
+  },
+  {
+    "source": "6教师培养/61c7ac19fb5a182921bdfeb9f1b85139.png",
+    "original": "originals/home/teachers/virtual-research.png",
+    "web": "teachers/virtual-research.webp",
+    "crop": [
+      317,
+      1004,
+      4032,
+      3830
+    ],
+    "size": [
+      900,
+      685
+    ]
+  },
+  {
+    "source": "6教师培养/f5bbc0974c05437107e34c2aef345e84.png",
+    "original": "originals/home/teachers/teacher-certification.png",
+    "web": "teachers/teacher-certification.webp",
+    "crop": [
+      522,
+      636,
+      3688,
+      3567
+    ],
+    "size": [
+      900,
+      833
+    ]
+  },
+  {
+    "source": "logo/aa1010c4cb4d0abf3c91cdacf0b3454f.png",
+    "original": "originals/home/brand/huichuang-logo.png",
+    "web": "brand/huichuang-logo.webp",
+    "crop": [
+      310,
+      1849,
+      5620,
+      3803
+    ],
+    "size": [
+      900,
+      331
+    ]
+  }
+]

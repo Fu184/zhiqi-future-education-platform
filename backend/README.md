@@ -8,7 +8,7 @@ Spring Boot 3.5.6 + Spring Security + Spring JDBC + H2 / MySQL，JDK 17+。启�
 
 默认管理员：手机号 `13800000000`，密码 `DevAdmin123!`。已验证管理员登录、短信测试验证码注册、注册后会话和重新登录，以及账号实际写入 MySQL。测试账号已移除。
 
-手机号注册当前使用 `console` 测试验证码，验证码在注册页面显示，不会发送真实短信；切换真实短信的参数见下文。
+已实现阿里云和创蓝验证码短信直连，真实凭据仅存于 `backend/.env`。配置 `SMS_MODE=aliyun` 与审核通过的签名/模板，或 `SMS_MODE=chuanglan` 与审核通过的模板后启用短信注册；缺少签名/模板时关闭公开注册，已有账号仍可登录。开发测试仍支持 `console`。
 
 清理了旧测试报告、截图、配置测试目录、空 backend/test、冗余配置模板及生成文件。Maven Wrapper、源码测试、依赖和可运行 JAR 保留。旧 H2 数据文件保留，避免丢失历史账号。
 
@@ -87,7 +87,54 @@ PUBLIC_ORIGIN=http://localhost:5173
 
 本地试用保持 SMS_MODE=console：在注册页输入有效的大陆 11 位手机号，点击“获取验证码”，页面显示本地测试验证码，填入后即可注册。console 不会向手机发送短信。已经存在的手机号（包括默认管理员）不能重复注册。
 
-要让手机收到验证码，需要在阿里云、腾讯云等平台完成短信服务开通、签名和验证码模板审核，准备服务端调用凭证及短信额度。当前 SmsGateway 使用通用 HTTPS webhook 协议，短信网关负责通过供应商 SDK 发送短信。
+### 阿里云短信
+
+使用官方 Java SDK `dysmsapi20170525` 调用 `SendSms`，端点固定为 `https://dysmsapi.aliyuncs.com`，服务端处理鉴权，前端沿用 `/api/auth/sms` 和 `/api/auth/register`。生产环境同样支持阿里云模式。
+
+```properties
+SMS_MODE=aliyun
+SMS_SECRET=至少32字符的稳定随机密钥
+ALIBABA_CLOUD_ACCESS_KEY_ID=你的RAM用户AccessKeyId
+ALIBABA_CLOUD_ACCESS_KEY_SECRET=对应的AccessKeySecret
+ALIBABA_CLOUD_SECURITY_TOKEN=
+SMS_ALIYUN_SIGN_NAME=
+SMS_ALIYUN_TEMPLATE_CODE=SMS_你的审核通过模板Code
+SMS_ALIYUN_CODE_PARAMETER=code
+```
+
+`SMS_ALIYUN_SIGN_NAME` 必须填写审核通过的签名全名，不带 `【】`。本机 `.env` 通过 Spring 的 properties 加载器读取，中文应写为 `\uXXXX` 转义；例如“测试签名”的 properties 写法为 `\u6d4b\u8bd5\u7b7e\u540d`（仅演示编码，不能作为实际签名）。直接在 IDEA/系统环境变量中设置时可填写中文原文。模板应只有一个验证码变量，例如 `您的注册验证码为 ${code}，5分钟内有效。`；变量名与 `SMS_ALIYUN_CODE_PARAMETER` 一致。永久 AccessKey 的 `ALIBABA_CLOUD_SECURITY_TOKEN` 留空；也支持完整的 STS 临时凭据，但不会自动刷新，到期前需更新并重启服务。
+
+运行时 RAM 用户需要 `dysms:SendSms` 权限。查询审核结果和送达回执时另需 `dysms:QuerySmsSignList`、`dysms:QuerySmsTemplateList`、`dysms:GetSmsSign`、`dysms:QuerySendDetails`。读取签名/模板成功不代表已经具备发送权限。短信签名申请接口 `CreateSmsSign` 需要真实资质 ID、签名来源等资料；注册请求不会自动申请签名。已有审核通过的签名和模板可直接配置使用。
+
+HTTP 2xx 且阿里云业务码 `Code=OK` 才算接受发送，之后验证码生效并开始 5 分钟有效期。SDK 关闭自动重试，网络超时不会自动重发；失败会删除本次待发送验证码，浏览器不返回 `devCode`。阿里云接受提交与手机最终送达是两个阶段：可在短信控制台查看回执，或调用 `QuerySendDetails`，其中 `SendStatus=1` 等待回执、`2` 失败、`3` 成功。手机号未收到时先查回执，避免重复发送。
+
+回执 `PORT_NOT_REGISTERED` 表示本次发送所用端口尚未完成企业实名报备。先在签名管理检查各运营商报备状态；若 `GetSmsSign` 已返回各运营商 `RegisterStatus=3` 但发送仍返回此错误，需要向阿里云提供发送时间、签名、模板 Code 和失败回执，请其核查实际发送通道。代码不能替代运营商报备或保证手机送达。
+
+官方文档：[SendSms](https://help.aliyun.com/zh/sms/developer-reference/api-dysmsapi-2017-05-25-sendsms)、[CreateSmsSign](https://api.aliyun.com/document/Dysmsapi/2017-05-25/CreateSmsSign)、[发送状态回执错误码](https://help.aliyun.com/document_detail/101347.html)。
+
+### 创蓝短信
+
+创蓝可直接调用官方上海节点的 v2 模板接口，无需另建短信网关。先在创蓝控制台完成账号认证、签名及模板审核，确保验证码账号有短信额度，并按控制台要求配置服务器出口 IP 白名单。
+
+```properties
+SMS_MODE=chuanglan
+SMS_SECRET=至少32字符的稳定随机密钥
+SMS_CHUANGLAN_URL=https://smssh.253.com/msg/sms/v2/tpl/send
+SMS_CHUANGLAN_ACCOUNT=你的验证码短信API账号
+SMS_CHUANGLAN_PASSWORD=该账号的API密码
+SMS_CHUANGLAN_TEMPLATE_ID=已审核通过的数字模板ID
+SMS_CHUANGLAN_SIGNATURE=
+```
+
+模板必须只有一个验证码变量 `{s}`（请求中为 `param1`），文案有效期应为 5 分钟，例如“您正在申请手机注册，验证码为：{s}，5分钟内有效！”。填写账号下真实审核通过的模板 ID，不能直接使用文档中的示例 ID。模板已关联签名时 `SMS_CHUANGLAN_SIGNATURE` 留空；未关联时填写完整的 `【已审核签名】`。扩展码不是签名或模板 ID，本模块不需要配置扩展码。
+
+请求使用 `X-QA-Hmac-Signature` 鉴权：以小写 MD5(API 密码)为密钥，按官方规则对排序拼接的密钥、秒级时间戳和随机 nonce 作 HMAC-SHA256；请求体不传原始密码。每次请求生成新 nonce，不自动重试发送。只有 HTTP 2xx、`code="000000"`、`successNum=1`、`failNum=0` 同时满足时才让验证码生效。此处表示供应商接受提交，手机最终送达仍以创蓝控制台回执为准。错误日志只记录业务码和排查方向，不记录密码、手机号或验证码。
+
+官方参考：[短信发送](https://doc.chuanglan.com/docs/PA4N31T5HDWA1768)、[余额查询](https://doc.chuanglan.com/docs/4XVHFKRMBD6M4T9C)。余额查询是只读操作，无需向手机发送测试短信。模板 ID 缺失时 `GET /api/auth/options` 返回 `registrationAvailable=false`，短信发送和公开注册返回 503，启动与已有账号登录不受影响。
+
+### 其他供应商 webhook
+
+其他供应商仍可通过自建 HTTPS webhook 适配：
 
 ```properties
 SMS_MODE=webhook
@@ -96,9 +143,9 @@ SMS_WEBHOOK_URL=https://你的短信网关域名/send
 SMS_WEBHOOK_TOKEN=网关授权令牌
 ```
 
-SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone/code/expiresIn/purpose JSON 和 Bearer 令牌，在供应商接受发送后返回 2xx。供应商的原始 API 有独立的签名与模板协议，需要网关适配；阿里云/腾讯云的 AccessKey、模板 ID 不能直接作为通用 webhook 令牌使用。
+SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone/code/expiresIn/purpose JSON 和 Bearer 令牌，在供应商接受发送后返回 2xx。供应商的原始 API 有独立的签名与模板协议，AccessKey 和模板 ID 不能直接作为通用 webhook 令牌使用；阿里云可直接使用前述 aliyun 模式。
 
-本地开发也可使用真实 webhook；上线时选择 spring.profiles.active=prod,mysql，配置 HTTPS PUBLIC_ORIGIN 和管理员强密码。暂不接短信时设 SMS_MODE=disabled，公开注册和验证码发送关闭，已有账号登录和内部开户仍可使用。启用短信时再配置真实网关与稳定随机 SMS_SECRET。供应商密钥只存后端或网关配置，前端无需改动。SMS_SECRET 是验证码 HMAC 密钥，SMS_WEBHOOK_TOKEN 是网关调用令牌，两者用途不同。
+本地开发也可使用阿里云、创蓝直连或真实 webhook；上线时选择 spring.profiles.active=prod,mysql，配置 HTTPS PUBLIC_ORIGIN 和管理员强密码。暂不接短信时设 SMS_MODE=disabled，公开注册和验证码发送关闭，已有账号登录和内部开户仍可使用。供应商密钥只存后端或网关配置，前端无需改动。SMS_SECRET 用于本地验证码摘要，独立于供应商凭据和 webhook 令牌。
 
 ## 配置
 
@@ -111,9 +158,16 @@ SMS_WEBHOOK_URL 是你自己的短信适配服务 URL；它接收下文的 phone
 | DATABASE_USERNAME / DATABASE_PASSWORD | H2 默认 sa / 空密码；MySQL 使用创建的应用账号和密码 |
 | ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME | 首次创建管理员；dev 默认 13800000000 / DevAdmin123!，prod 无默认值 |
 | ADMIN_ENABLED | 默认 true；已有管理员时可关闭首次初始化 |
-| SMS_MODE | disabled（关闭公开注册）、console（仅开发测试）或 webhook |
+| SMS_MODE | disabled（关闭公开注册）、console（仅开发测试）、webhook、chuanglan（创蓝）或 aliyun（阿里云） |
 | SMS_SECRET | 验证码 HMAC 密钥，生产至少 32 字符；保持稳定，修改会使现有验证码失效 |
 | SMS_WEBHOOK_URL / SMS_WEBHOOK_TOKEN | HTTPS 网关地址与 Bearer 授权令牌 |
+| SMS_CHUANGLAN_URL | 创蓝上海节点 v2 模板接口，默认 https://smssh.253.com/msg/sms/v2/tpl/send |
+| SMS_CHUANGLAN_ACCOUNT / SMS_CHUANGLAN_PASSWORD | 验证码产品的独立 API 账号和密码，非控制台登录密码 |
+| SMS_CHUANGLAN_TEMPLATE_ID / SMS_CHUANGLAN_SIGNATURE | 已审核模板 ID；签名未绑定在模板上时填写完整的【已审核签名】 |
+| ALIBABA_CLOUD_ACCESS_KEY_ID / ALIBABA_CLOUD_ACCESS_KEY_SECRET | 阿里云 RAM AccessKey，仅后端配置 |
+| ALIBABA_CLOUD_SECURITY_TOKEN | 可选 STS 临时令牌，永久 AccessKey 留空 |
+| SMS_ALIYUN_SIGN_NAME / SMS_ALIYUN_TEMPLATE_CODE | 阿里云已审核签名全名（不含括号）和 SMS_ 开头模板 Code |
+| SMS_ALIYUN_CODE_PARAMETER | 验证码模板唯一变量名，默认 code |
 | PUBLIC_ORIGIN | 允许写操作的前端 Origin，生产必须为 HTTPS |
 | MEDIA_DIRECTORY | 素材目录，默认 ./data/media；与数据库配套备份 |
 | AI_WEBHOOK_URL / AI_WEBHOOK_TOKEN | 可选 HTTPS AI 网关与服务端令牌 |
@@ -163,9 +217,13 @@ PATCH 不支持机构、老师、管理员或政府角色互转，也不支持�
 { "phone": "13900000000", "code": "123456", "expiresIn": 300, "purpose": "register" }
 ```
 
-请求带 `Authorization: Bearer <SMS_WEBHOOK_TOKEN>`。网关应在供应商确认发送成功后返回 2xx，失败返回非 2xx；超时 10 秒视为失败。本项目只提供这个网关适配协议，供应商签名/模板和凭证需要配置在网关中，当前没有部署真实网关。
+请求带 `Authorization: Bearer <SMS_WEBHOOK_TOKEN>`。网关应在供应商确认接受提交后返回 2xx，失败返回非 2xx；超时 10 秒视为失败。此协议仅用于 `SMS_MODE=webhook`，创蓝直连模式无需此网关。
 
 验证码只存 HMAC，有效 5 分钟，同手机号 60 秒冷却、每天最多 10 次、每 IP 每小时最多 20 次；错误最多 5 次，成功注册后立即销毁。登录按手机号每 15 分钟最多 10 次尝试（成功清除该手机号计数），每 IP 最多 100 次。
+
+验证码在网关确认接受发送后开始计时并生效；发送中不能用于注册，发送失败会删除本次待发送记录，允许重试。接口成功响应包含 `retryAfter=60`、`expiresIn=300`，只有开发 console 模式返回 `devCode`。
+
+创蓝模式使用 `SMS_CHUANGLAN_ACCOUNT` / `SMS_CHUANGLAN_PASSWORD`；阿里云模式使用 RAM AccessKey。智能短链接凭据和先前暂存的 `SMS_APP_ID` / `SMS_APP_SECRET` 不参与请求。
 
 ## 运行与部署边界
 

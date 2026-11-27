@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 
@@ -21,6 +23,10 @@ class PlatformStartupTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
     private ServletWebServerApplicationContext start() {
+        return start("console");
+    }
+
+    private ServletWebServerApplicationContext start(String smsMode) {
         String path = directory.resolve("platform").toString().replace('\\', '/');
         return (ServletWebServerApplicationContext)
                 new SpringApplicationBuilder(PlatformApplication.class)
@@ -34,7 +40,14 @@ class PlatformStartupTest {
                                         + path
                                         + ";DB_CLOSE_ON_EXIT=FALSE",
                                 "--app.bootstrap.enabled=true",
-                                "--app.sms.mode=console",
+                                "--app.sms.mode=" + smsMode,
+                                "--app.sms.chuanglan.account=startup-test-account",
+                                "--app.sms.chuanglan.password=startup-test-password",
+                                "--app.sms.chuanglan.template-id=",
+                                "--app.sms.aliyun.access-key-id=startup-test-key",
+                                "--app.sms.aliyun.access-key-secret=startup-test-secret",
+                                "--app.sms.aliyun.sign-name=",
+                                "--app.sms.aliyun.template-code=",
                                 "--app.sms.secret=startup-test-secret");
     }
 
@@ -50,6 +63,41 @@ class PlatformStartupTest {
                         .POST(HttpRequest.BodyPublishers.ofString(body));
         if (cookie != null) request.header("Cookie", cookie);
         return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"chuanglan", "aliyun"})
+    void providerWithoutApprovedTemplateDisablesRegistrationButKeepsLoginWorking(String smsMode)
+            throws Exception {
+        try (var app = start(smsMode)) {
+            String origin = origin(app);
+            var options =
+                    http.send(
+                            HttpRequest.newBuilder(URI.create(origin + "/api/auth/options"))
+                                    .GET()
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, options.statusCode());
+            assertFalse(mapper.readTree(options.body()).get("registrationAvailable").asBoolean());
+            var sms = post(origin, "/auth/sms", null, "{\"phone\":\"13900000998\"}");
+            assertEquals(503, sms.statusCode());
+            assertFalse(mapper.readTree(sms.body()).has("devCode"));
+            var register =
+                    post(
+                            origin,
+                            "/auth/register",
+                            null,
+                            "{\"phone\":\"13900000998\",\"name\":\"测试\",\"password\":\"Test-password-123\",\"code\":\"123456\"}");
+            assertEquals(503, register.statusCode());
+            assertEquals(
+                    200,
+                    post(
+                                    origin,
+                                    "/auth/login",
+                                    null,
+                                    "{\"phone\":\"13800000000\",\"password\":\"DevAdmin123!\"}")
+                            .statusCode());
+        }
     }
 
     @Test

@@ -57,6 +57,14 @@ public class SmsRepository {
         jdbc.update("UPDATE sms_codes SET attempts=attempts+1 WHERE phone=?", phone);
     }
 
+    public void activate(String phone, long sentAt, long expiresAt) {
+        jdbc.update(
+                "UPDATE sms_codes SET expires_at=? WHERE phone=? AND sent_at=?",
+                expiresAt,
+                phone,
+                sentAt);
+    }
+
     public void consume(String phone) {
         jdbc.update("DELETE FROM sms_codes WHERE phone=?", phone);
     }

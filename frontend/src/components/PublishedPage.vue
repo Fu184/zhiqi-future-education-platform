@@ -1,11 +1,9 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { site, hasPublicContact } from '../config/site'
 defineProps({ content: Object })
 </script>
 <template>
   <article class="container published-page">
-    <nav><RouterLink to="/">首页</RouterLink> / {{ content.title }}</nav>
     <header>
       <h1>{{ content.title }}</h1>
       <p>{{ content.summary }}</p>

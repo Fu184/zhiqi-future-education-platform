@@ -24,6 +24,8 @@ import {
 import { authStore } from '../stores/auth'
 import { logout } from '../services/auth'
 import { useUi } from '../composables/useUi'
+import { site } from '../config/site'
+import huichuangLogo from '../../img/brand/huichuang-logo.webp'
 const route = useRoute()
 const { go, notify } = useUi()
 const expanded = ref(false)
@@ -98,11 +100,8 @@ async function signOut() {
     <a class="skip-link" href="#admin-main">跳转到管理内容</a>
     <aside :class="['admin-sidebar', { expanded }]">
       <RouterLink class="admin-brand" :to="isAdmin ? '/admin' : '/admin/teaching'">
-        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-        <span
-          ><strong>智启未来</strong
-          ><small>{{ isAdmin ? '网站运营后台' : '教学工作台' }}</small></span
-        >
+        <img class="admin-brand-logo" :src="site.logo || huichuangLogo" :alt="site.name" />
+        <small>{{ isAdmin ? '网站运营后台' : '教学工作台' }}</small>
       </RouterLink>
       <nav aria-label="管理导航">
         <section v-for="group in groups" :key="group.title">

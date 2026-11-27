@@ -40,3 +40,16 @@ app:
     secret: ${SMS_SECRET:}
     webhook-url: ${SMS_WEBHOOK_URL:}
     webhook-token: ${SMS_WEBHOOK_TOKEN:}
+    chuanglan:
+      url: ${SMS_CHUANGLAN_URL:https://smssh.253.com/msg/sms/v2/tpl/send}
+      account: ${SMS_CHUANGLAN_ACCOUNT:}
+      password: ${SMS_CHUANGLAN_PASSWORD:}
+      template-id: ${SMS_CHUANGLAN_TEMPLATE_ID:}
+      signature: ${SMS_CHUANGLAN_SIGNATURE:}
+    aliyun:
+      access-key-id: ${ALIBABA_CLOUD_ACCESS_KEY_ID:}
+      access-key-secret: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:}
+      security-token: ${ALIBABA_CLOUD_SECURITY_TOKEN:}
+      sign-name: ${SMS_ALIYUN_SIGN_NAME:}
+      template-code: ${SMS_ALIYUN_TEMPLATE_CODE:}
+      code-parameter: ${SMS_ALIYUN_CODE_PARAMETER:code}

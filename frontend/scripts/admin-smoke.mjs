@@ -158,16 +158,19 @@ try {
       await page.getByRole('button', { name: '保存密码', exact: true }).click()
       await page.getByText('密码已修改，其他会话已失效', { exact: true }).waitFor()
       personalPasswords.set(phone, replacement)
-      await page.getByRole('button', { name: '进入我的工作台' }).click()
+      if (user.home !== '/account')
+        await page.getByRole('button', { name: '进入我的工作台' }).click()
       await page.waitForURL((url) => url.hash === '#' + user.home)
     }
   }
   async function logout() {
+    const exit = page.getByRole('button', { name: /^退出(登录)?$/ }).first()
+    if (!(await exit.isVisible())) await page.locator('.portal-account > button').click()
     await page
       .getByRole('button', { name: /^退出(登录)?$/ })
       .first()
       .click()
-    await heading('欢迎回来')
+    await heading('登录你的账号')
   }
   async function heading(title) {
     await page.getByRole('heading', { name: title, exact: true }).first().waitFor()
@@ -428,7 +431,7 @@ try {
   await page.getByRole('heading', { name: '浏览器验收作品' }).waitFor()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(origin + '/#/login')
-  await page.getByText('各级用户有什么区别？', { exact: true }).click()
+  await page.getByText('了解用户身份与权限', { exact: true }).click()
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     'Login mobile overflow',

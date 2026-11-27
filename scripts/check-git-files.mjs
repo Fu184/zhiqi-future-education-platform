@@ -26,7 +26,7 @@ const required = new Set([
   'backend/README.md', 'backend/sql/README.md', 'backend/sql/schema-mysql.sql',
   'frontend/index.html', 'frontend/package.json', 'frontend/package-lock.json',
   'frontend/vite.config.js', 'frontend/.prettierrc.json', 'frontend/README.md',
-  'frontend/DSC_4070.jpg', '.run/Spring Boot Backend.run.xml',
+  'frontend/img/originals/photography/portal-landscape.jpg', '.run/Spring Boot Backend.run.xml',
   'scripts/check-git-files.mjs', '.githooks/pre-push', '.github/workflows/check-project.yml',
   'ADMIN_GUIDE.md', 'REVIEW_REPORT.md', 'scripts/package-production.mjs',
   'scripts/preview-production.mjs', 'scripts/clean-generated.ps1',

@@ -58,9 +58,6 @@ const sections = computed(() => (isPrivacy.value ? privacySections : usageSectio
 
 <template>
   <article class="container site-information-page">
-    <nav aria-label="当前位置">
-      <RouterLink to="/">首页</RouterLink><span> / {{ title }}</span>
-    </nav>
     <header>
       <h1>{{ title }}</h1>
       <p>{{ site.name }}</p>

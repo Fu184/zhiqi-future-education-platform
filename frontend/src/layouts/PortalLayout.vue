@@ -1,12 +1,15 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { site } from '../config/site'
-import { ChevronDown, Search, UserRound } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Menu, Search, UserRound, X } from 'lucide-vue-next'
 import { authStore as store } from '../stores/auth'
-import { nav } from '../config/portal'
+import { nav, navGroups } from '../config/portal'
 import { homeSections } from '../data/homeSections'
 import { platform } from '../stores/platform'
+import huichuangLogo from '../../img/brand/huichuang-logo.webp'
+import followQr from '../../img/brand/follow-qr.png'
+import '../styles/home-frame.css'
 const visibleNav = computed(() =>
   nav
     .filter((item) => {
@@ -30,13 +33,53 @@ const visibleNav = computed(() =>
 )
 import { useUi } from '../composables/useUi'
 import { landingPage, logout } from '../services/auth'
-const { route, page, go, notify, isNavActive } = useUi()
+const { route, page, go, notify, isNavActive, mobileOpen } = useUi()
 const openMenu = ref(null)
+const accountOpen = ref(false)
+function closeAccount(event) {
+  accountOpen.value = false
+  event.currentTarget.querySelector('button')?.focus()
+}
+function closeMobileMenu() {
+  mobileOpen.value = false
+  document.querySelector('.portal-menu-button')?.focus()
+}
+function dismissMenus(event) {
+  if (!event.target.closest('.portal-account')) accountOpen.value = false
+  if (!event.target.closest('.portal-nav-item')) openMenu.value = null
+}
+function previewMenu(event, item) {
+  if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 761px)').matches)
+    openMenu.value = item.children ? item.path : null
+}
+function dismissPreview(event) {
+  if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 761px)').matches)
+    openMenu.value = null
+}
+onMounted(() => document.addEventListener('click', dismissMenus))
+onUnmounted(() => document.removeEventListener('click', dismissMenus))
+const pageTitle = computed(
+  () =>
+    platform.pages.find((item) => item.path === page.value)?.title ||
+    String(route.name || '页面')
+      .split('-')
+      .at(-1),
+)
+const breadcrumbParent = computed(() => {
+  const section = homeSections.find((item) => item.items.some((child) => child.path === page.value))
+  if (section) return { path: section.path, label: section.title }
+  if (page.value.startsWith('/learn/')) return { path: '/courses', label: '教学中心' }
+  return visibleNav.value.find(
+    (item) =>
+      item.path !== '/' && item.path !== page.value && navGroups[item.path]?.includes(page.value),
+  )
+})
 const copyrightYear = new Date().getFullYear()
 watch(
   () => route.fullPath,
   () => {
     openMenu.value = null
+    accountOpen.value = false
   },
 )
 function navigate(path) {
@@ -44,8 +87,10 @@ function navigate(path) {
   return go(path)
 }
 function closeMenu(event) {
-  openMenu.value = null
-  event.currentTarget.querySelector('.portal-nav-toggle')?.focus()
+  if (openMenu.value) {
+    openMenu.value = null
+    event.currentTarget.querySelector('.portal-nav-toggle')?.focus()
+  } else if (mobileOpen.value) closeMobileMenu()
 }
 function isLinkActive(path) {
   const [pathname, query] = path.split('?')
@@ -64,55 +109,86 @@ async function signOut() {
 }
 </script>
 <template>
-  <div :class="['site-shell', { 'home-layout': page === '/' }]">
+  <div :class="['site-shell', { 'home-layout': page === '/', 'auth-layout': page === '/login' }]">
     <a class="skip-link" href="#portal-main">跳转到主要内容</a>
     <header v-if="store.user?.role !== 'government'" class="site-header portal-header">
       <div class="header-inner container">
         <button class="brand" @click="navigate('/')" aria-label="返回首页">
-          <img v-if="site.logo" :src="site.logo" :alt="site.name" class="portal-custom-logo" />
-          <span v-else class="brand-mark"
-            ><span></span><span></span><span></span><span></span
-          ></span>
-          <span class="brand-copy"
-            ><strong>{{ site.name || '智启未来' }}</strong
-            ><small>科技教育云平台</small></span
-          >
+          <img
+            :src="site.logo || huichuangLogo"
+            :alt="site.logo ? site.name : '慧创教育 HUICHUANG EDUCATION'"
+            class="portal-custom-logo"
+          />
         </button>
-        <p class="header-motto">{{ site.motto || '让每一个奇思妙想都有发生的可能' }}</p>
+        <p class="header-motto">{{ site.motto || '让每一个奇思妙想都成为可能' }}</p>
         <div class="header-actions">
           <button class="icon-button header-search" title="搜索课程" @click="navigate('/courses')">
             <Search :size="19" />
           </button>
-          <button
-            class="login-action"
-            @click="navigate(store.user ? landingPage(store.user) : '/login')"
+          <div
+            v-if="store.user"
+            class="portal-account"
+            @focusout="
+              !$event.currentTarget.contains($event.relatedTarget) && (accountOpen = false)
+            "
+            @keydown.esc.stop.prevent="closeAccount"
           >
-            <UserRound :size="17" /><span>{{ store.user?.name || '登录 / 注册' }}</span>
+            <button
+              class="login-action"
+              :aria-expanded="accountOpen"
+              aria-controls="portal-account-menu"
+              @click="accountOpen = !accountOpen"
+            >
+              <UserRound :size="17" /><span>{{ store.user.name }}</span
+              ><ChevronDown :size="14" />
+            </button>
+            <div
+              v-if="accountOpen"
+              id="portal-account-menu"
+              class="portal-subnav portal-account-menu"
+            >
+              <button @click="navigate(landingPage(store.user))">个人中心</button>
+              <button @click="navigate('/account')">账户设置</button>
+              <button v-if="store.user.canLearn" @click="navigate('/learning')">我的学习</button>
+              <button
+                v-if="['ordinary', 'learner'].includes(store.user.role)"
+                @click="navigate('/orders')"
+              >
+                我的订单
+              </button>
+              <button @click="signOut">退出登录</button>
+            </div>
+          </div>
+          <button v-else-if="page !== '/login'" class="login-action" @click="navigate('/login')">
+            <UserRound :size="17" /><span>登录 / 注册</span>
           </button>
-          <button v-if="store.user" class="login-action" @click="navigate('/account')">账户</button>
-          <button v-if="store.user?.canLearn" class="login-action" @click="navigate('/learning')">
-            学习
-          </button>
+          <RouterLink v-else class="auth-return" to="/"
+            >返回首页 <ChevronRight :size="15"
+          /></RouterLink>
           <button
-            v-if="store.user && ['ordinary', 'learner'].includes(store.user.role)"
-            class="login-action"
-            @click="navigate('/orders')"
+            class="portal-menu-button"
+            :aria-label="mobileOpen ? '收起导航' : '展开导航'"
+            :aria-expanded="mobileOpen"
+            aria-controls="portal-navigation"
+            @click="mobileOpen = !mobileOpen"
           >
-            订单
+            <X v-if="mobileOpen" :size="22" /><Menu v-else :size="22" />
           </button>
-          <button v-if="store.user" class="login-action" @click="signOut">退出</button>
         </div>
       </div>
-      <nav class="portal-navigation" aria-label="主导航">
+      <nav
+        id="portal-navigation"
+        :class="['portal-navigation', { 'is-expanded': mobileOpen }]"
+        aria-label="主导航"
+        @keydown.esc="closeMobileMenu"
+      >
         <div class="container portal-nav-list">
           <div
             v-for="(item, index) in visibleNav"
             :key="item.label"
             class="portal-nav-item"
-            @pointerenter="
-              $event.pointerType === 'mouse' && (openMenu = item.children ? item.path : null)
-            "
-            @pointerleave="$event.pointerType === 'mouse' && (openMenu = null)"
+            @pointerenter="previewMenu($event, item)"
+            @pointerleave="dismissPreview"
             @focusout="!$event.currentTarget.contains($event.relatedTarget) && (openMenu = null)"
             @keydown.esc.stop.prevent="closeMenu"
           >
@@ -158,6 +234,18 @@ async function signOut() {
     </header>
 
     <main id="portal-main" tabindex="-1">
+      <nav
+        v-if="page !== '/' && page !== '/login' && store.user?.role !== 'government'"
+        class="container portal-breadcrumb"
+        aria-label="当前位置"
+      >
+        <RouterLink to="/">首页</RouterLink><ChevronRight :size="14" />
+        <template v-if="breadcrumbParent"
+          ><RouterLink :to="breadcrumbParent.path">{{ breadcrumbParent.label }}</RouterLink
+          ><ChevronRight :size="14"
+        /></template>
+        <span aria-current="page">{{ pageTitle }}</span>
+      </nav>
       <p v-if="store.sessionError" class="container form-error" role="alert">
         {{ store.sessionError }}
       </p>
@@ -168,11 +256,18 @@ async function signOut() {
       <div class="container footer-main">
         <div>
           <div class="footer-brand">
-            <span class="brand-mark"><span></span><span></span><span></span><span></span></span
-            ><strong>智启未来</strong>
+            <img
+              :src="site.logo || huichuangLogo"
+              :alt="site.logo ? site.name : '慧创教育'"
+              class="footer-logo"
+            />
           </div>
           <p>科技赋能教育，创意点亮未来。<br />和每一位探索者一起，拥抱无限可能。</p>
         </div>
+        <figure class="footer-follow">
+          <img :src="followQr" alt="扫码关注慧创教育" width="160" height="160" loading="lazy" />
+          <figcaption>扫码关注我们</figcaption>
+        </figure>
         <div class="footer-links">
           <div>
             <strong>探索平台</strong><button @click="navigate('/courses')">教学中心</button
@@ -228,211 +323,3 @@ async function signOut() {
     </footer>
   </div>
 </template>
-
-<style scoped>
-.portal-custom-logo {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  flex: none;
-}
-.footer-information {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding-bottom: 22px;
-  color: #6d7c8d;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.footer-notices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-.footer-notices a:hover,
-.footer-information a:hover {
-  color: #214f7d;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footer-brand {
-  color: #243c5c;
-}
-.portal-header {
-  position: relative;
-  background: #fff;
-  box-shadow: none;
-}
-.header-inner {
-  height: auto;
-  min-height: 92px;
-  padding-block: 20px;
-  gap: 24px;
-}
-.header-motto {
-  margin: 0 auto 0 24px;
-  color: #778397;
-  font-size: 14px;
-  letter-spacing: 2px;
-}
-.header-actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-}
-.login-action {
-  color: #2367b5;
-  border-color: #dce7f4;
-  border-radius: 2px;
-}
-.login-action:hover {
-  background: #edf5ff;
-}
-.portal-navigation {
-  background: var(--brand-primary);
-  color: #fff;
-  border-top: 1px solid var(--brand-primary);
-  border-bottom: 1px solid var(--brand-deep);
-}
-.portal-nav-list {
-  width: min(1232px, calc(100% - 32px));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  padding-block: 3px;
-}
-.portal-nav-link {
-  border: 0;
-  background: transparent;
-  color: #fff;
-  font-size: clamp(13px, 0.98vw, 15px);
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-  padding: 10px 8px;
-  border-radius: 0;
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.portal-nav-heading.active,
-.portal-nav-heading:hover {
-  color: #fff;
-  background: var(--brand-deep);
-}
-.portal-nav-item {
-  position: relative;
-  flex: 1 0 auto;
-}
-.portal-nav-heading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 0;
-}
-.portal-nav-heading.active .portal-nav-link,
-.portal-nav-heading:hover .portal-nav-link {
-  color: inherit;
-}
-.portal-nav-toggle {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  padding: 6px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-.portal-nav-toggle[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.portal-subnav {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 35;
-  min-width: max(100%, 150px);
-  padding: 8px;
-  border: 1px solid #dce8f5;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: 0 10px 24px #243c5c1a;
-}
-.portal-subnav button {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #243c5c;
-  text-align: left;
-  white-space: nowrap;
-  font-size: 14px;
-}
-.portal-subnav button:hover,
-.portal-subnav button:focus-visible,
-.portal-subnav button.active {
-  color: #176cc3;
-  background: #edf5ff;
-}
-.skip-link {
-  position: absolute;
-  top: -60px;
-  left: 20px;
-  z-index: 40;
-  padding: 10px;
-  background: #fff;
-  color: #176cc3;
-}
-.skip-link:focus {
-  top: 8px;
-}
-@media (max-width: 1000px) {
-  .header-motto {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  .header-inner {
-    min-height: 80px;
-    padding-block: 16px;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .brand-copy strong {
-    font-size: 19px;
-  }
-  .header-actions {
-    gap: 6px;
-    margin-left: auto;
-  }
-  .login-action span {
-    display: inline;
-  }
-  .header-search {
-    display: none;
-  }
-  .login-action {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-  .portal-nav-list {
-    gap: 4px;
-    padding-block: 10px;
-  }
-  .portal-nav-link {
-    font-size: 13px;
-    padding: 8px 10px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .portal-nav-link {
-    transition: none;
-  }
-}
-</style>

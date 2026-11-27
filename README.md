@@ -2,7 +2,7 @@
 
 Vue 3 + Vite 前端，Spring Boot 3.5.6 + Spring Security + Spring JDBC + H2 / MySQL 后端。登录、分级用户、内容发布、素材、课程学习、教学批阅、作品审核、人工订单及运营统计均已接入后端。后台入口为 `http://localhost:5173/#/admin`，完整操作见 [后台使用指南](ADMIN_GUIDE.md)。
 
-本机 MySQL 数据库、表和专用用户已经建立，实际连接配置位于 `backend/.env`。在 IDEA 使用“Spring Boot 后端”配置或在 backend 工作目录运行启动类，会自动连接 MySQL。默认管理员 `13800000000` / `DevAdmin123!`。注册页面显示的测试验证码可以完成普通用户注册。
+本机 MySQL 数据库、表和专用用户已经建立，实际连接配置位于 `backend/.env`。在 IDEA 使用“Spring Boot 后端”配置或在 backend 工作目录运行启动类，会自动连接 MySQL。默认管理员 `13800000000` / `DevAdmin123!`。短信注册支持阿里云和创蓝直连；真实模式需填写已审核签名/模板并确保账号有额度，缺少签名/模板时关闭公开注册。开发可选 console 测试验证码。
 
 ## 启动
 
@@ -50,7 +50,7 @@ MySQL 配置：先按后端说明创建数据库和专用账号，将 `backend/.
 
 ## 短信与购买
 
-开发默认 `SMS_MODE=console`：界面显示测试验证码，**不会发送真实短信**。生产包默认 `SMS_MODE=disabled` 关闭公开注册，现有账号及分级创建不受影响。以后可配置 `SMS_MODE=webhook`、HTTPS 网关及令牌开启真实验证码注册；生产禁止测试验证码。
+开发默认 `SMS_MODE=console`：界面显示测试验证码，**不会发送真实短信**。配置 `SMS_MODE=aliyun`、RAM AccessKey、已审核签名和模板 Code 可使用阿里云短信；签名需完成运营商报备，最终送达以回执为准。也支持 `SMS_MODE=chuanglan` 与 `SMS_MODE=webhook`。缺少签名/模板时保持公开注册关闭。配置细节见 [后端短信说明](backend/README.md#手机号注册与真实短信)。生产包默认 `SMS_MODE=disabled`，生产禁止测试验证码，现有账号及分级创建不受影响。
 
 公开注册开放时必须验证短信。内部账号由有权限的上级创建，使用初始或重置密码登录后必须先修改密码。账户页支持姓名修改、权限说明、查看登录会话和退出其他登录。机构、管理、政府角色无法通过公开注册获取。
 

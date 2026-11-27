@@ -3,7 +3,7 @@ import { computed, reactive, watch } from 'vue'
 import { platform } from '../stores/platform'
 const value = (input) => (input || '').trim()
 const defaults = {
-  name: '智启未来科技教育平台',
+  name: '慧创教育',
   operator: value(import.meta.env.VITE_SITE_OPERATOR),
   email: value(import.meta.env.VITE_SITE_EMAIL),
   phone: value(import.meta.env.VITE_SITE_PHONE),

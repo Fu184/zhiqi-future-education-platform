@@ -2,19 +2,27 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
-import blossom from '../../../img/DSC_2630.webp'
-import spring from '../../../img/DSC_2744.webp'
-import bookshop from '../../../img/DSC_0830.webp'
+import imagination from '../../../img/banners/imagination.webp'
+import hotTopics from '../../../img/news/hot-topics.webp'
 const props = defineProps({
   slides: { type: Array, default: undefined },
   variant: { type: String, default: 'banner' },
 })
 const defaultSlides = [
-  { src: blossom, alt: '枝头盛开的粉色花朵', label: '自然之美', position: '50% 48%' },
-  { src: spring, alt: '明亮天空下的春日花枝', label: '春日发现', position: '50% 50%' },
-  { src: bookshop, alt: '夜色中亮起灯光的书店招牌', label: '阅读时光', position: '50% 52%' },
+  {
+    src: imagination,
+    alt: '同心同行，共创未来：让每一个奇思妙想都成为可能',
+    label: '同心同行，共创未来',
+    position: '50% 50%',
+  },
 ]
-const slides = computed(() => (props.slides?.length ? props.slides : defaultSlides))
+const slides = computed(() =>
+  props.slides?.length
+    ? props.slides
+    : props.variant === 'news'
+      ? [{ src: hotTopics, alt: '热点资讯 · 共同关注 · 聚焦时事', label: '资讯速览' }]
+      : defaultSlides,
+)
 const current = ref(0),
   paused = ref(false),
   hovered = ref(false),
@@ -69,11 +77,13 @@ onUnmounted(() => {
     @keydown.left.prevent="select(current - 1)"
     @keydown.right.prevent="select(current + 1)"
   >
-    <h1 v-if="variant === 'banner'" class="visually-hidden">智启未来科技教育云平台</h1>
+    <h1 v-if="variant === 'banner'" class="visually-hidden">
+      慧创教育，让每一个奇思妙想都成为可能
+    </h1>
     <div class="carousel-stage">
       <div
         v-for="(slide, index) in slides"
-        :key="slide.src"
+        :key="`${slide.src}-${index}`"
         :class="['carousel-slide', { 'is-active': current === index }]"
         role="group"
         aria-roledescription="幻灯片"
@@ -95,10 +105,20 @@ onUnmounted(() => {
           <span>{{ slide.label }}</span>
         </RouterLink>
       </div>
-      <button class="carousel-arrow previous" aria-label="上一张图片" @click="select(current - 1)">
+      <button
+        v-if="slides.length > 1"
+        class="carousel-arrow previous"
+        aria-label="上一张图片"
+        @click="select(current - 1)"
+      >
         <ChevronLeft :size="27" />
       </button>
-      <button class="carousel-arrow next" aria-label="下一张图片" @click="select(current + 1)">
+      <button
+        v-if="slides.length > 1"
+        class="carousel-arrow next"
+        aria-label="下一张图片"
+        @click="select(current + 1)"
+      >
         <ChevronRight :size="27" />
       </button>
     </div>
@@ -106,7 +126,7 @@ onUnmounted(() => {
       <div class="carousel-pagination">
         <button
           v-for="(slide, index) in slides"
-          :key="slide.src"
+          :key="`${slide.src}-${index}`"
           :class="['carousel-dot', { active: current === index }]"
           :aria-label="`切换到第 ${index + 1} 张图片：${slide.label}`"
           :aria-current="current === index ? 'true' : undefined"
@@ -115,6 +135,7 @@ onUnmounted(() => {
           <span></span>
         </button>
         <button
+          v-if="slides.length > 1"
           class="carousel-pause"
           :aria-label="paused ? '播放轮播' : '暂停轮播'"
           :aria-pressed="paused"
@@ -146,7 +167,7 @@ onUnmounted(() => {
 }
 .carousel-stage {
   position: relative;
-  height: clamp(280px, 31vw, 480px);
+  aspect-ratio: 2.6774;
   overflow: hidden;
   background: #eef2f4;
 }
@@ -164,7 +185,7 @@ onUnmounted(() => {
 .carousel-slide img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   display: block;
 }
 .carousel-arrow {
@@ -180,6 +201,11 @@ onUnmounted(() => {
   color: #fff;
   background: #15283e55;
   transition: background 0.2s;
+  opacity: 0;
+}
+.home-carousel:hover .carousel-arrow,
+.home-carousel:focus-within .carousel-arrow {
+  opacity: 1;
 }
 .carousel-arrow:hover {
   background: #15283ea6;
@@ -194,16 +220,17 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 52px;
-  gap: 16px;
-  padding-inline: 18px;
+  min-height: calc(124 * var(--home-unit, 1px));
+  gap: 10px;
+  padding-inline: calc(20 * var(--home-unit, 1px));
 }
 .news-carousel .carousel-stage {
-  height: 232px;
+  height: auto;
+  aspect-ratio: 1.8;
   border-radius: 0;
 }
 .news-carousel .carousel-toolbar {
-  min-height: 40px;
+  min-height: calc(44 * var(--home-unit, 1px));
   padding-inline: 0;
 }
 .news-carousel .carousel-arrow {
@@ -222,12 +249,15 @@ onUnmounted(() => {
   display: flex;
   align-items: flex-end;
   padding: 45px 18px 16px;
-  background: linear-gradient(transparent 45%, #16263cd9);
+  background: transparent;
   color: #fff;
 }
 .slide-news-link span {
-  font-size: 14px;
-  line-height: 1.8;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .slide-news-link:focus-visible {
   outline-offset: -4px;
@@ -242,42 +272,74 @@ onUnmounted(() => {
   place-items: center;
   background: none;
   border: 0;
-  padding: 12px 7px;
+  min-width: 24px;
+  min-height: 28px;
+  padding: 6px 3px;
 }
 .carousel-dot span {
-  width: 7px;
-  height: 7px;
-  background: #d3dbe4;
+  width: calc(12 * var(--home-unit, 1px));
+  height: calc(12 * var(--home-unit, 1px));
+  background: #aaa;
   border-radius: 0;
   transition:
     width 0.2s,
     background 0.2s;
 }
 .carousel-dot.active span {
-  width: 30px;
-  background: #214f7d;
+  width: calc(48 * var(--home-unit, 1px));
+  background: #797a7c;
 }
 .carousel-pause {
   display: grid;
   place-items: center;
   background: none;
   border: 0;
-  padding: 9px;
+  padding: 6px;
   color: #68778a;
-  margin-left: 8px;
+  margin-left: 2px;
+}
+.home-carousel:not(.news-carousel) .carousel-pause {
+  opacity: 0;
+}
+.home-carousel:hover .carousel-pause,
+.home-carousel:focus-within .carousel-pause {
+  opacity: 1;
 }
 .carousel-caption {
-  color: #66788d;
-  font-size: 12px;
+  color: #202020;
+  font-size: max(12px, calc(16 * var(--home-unit, 1px)));
+  text-align: end;
 }
 .carousel-count {
-  margin-left: 20px;
+  margin-left: 10px;
   font-variant-numeric: tabular-nums;
-  color: #a3afbc;
+  white-space: nowrap;
+  color: inherit;
+}
+.news-carousel .carousel-caption {
+  color: #8a979f;
 }
 @media (max-width: 600px) {
+  .carousel-toolbar,
+  .news-carousel .carousel-toolbar {
+    min-height: 40px;
+    padding-inline: 0;
+  }
   .carousel-stage {
-    height: 250px;
+    height: auto;
+  }
+  .carousel-caption {
+    font-size: 11px;
+  }
+  .carousel-dot span {
+    width: 7px;
+    height: 7px;
+  }
+  .carousel-dot.active span {
+    width: 28px;
+  }
+  .news-carousel .carousel-pagination {
+    gap: 1px;
   }
   .carousel-arrow {
     width: 32px;

@@ -10,6 +10,10 @@
 
 验证码和 AI 未要求外部供应商：默认 `SMS_MODE=disabled` 关闭公开注册，管理员/校长/老师可按权限创建下级账号；已有账号用手机号、密码登录。所有内部新建和重置密码的账号，下次登录需先修改密码。AI 配置保持为空时显示未配置。
 
+启用阿里云验证码注册时，在后端 `.env` 设置 `SMS_MODE=aliyun`、`ALIBABA_CLOUD_ACCESS_KEY_ID`、`ALIBABA_CLOUD_ACCESS_KEY_SECRET`、`SMS_ALIYUN_SIGN_NAME`、`SMS_ALIYUN_TEMPLATE_CODE` 和至少 32 字符的稳定 `SMS_SECRET`。签名不含括号，properties 文件内中文使用 Unicode 转义，环境变量可直接填中文。模板唯一变量名默认 `code`，可用 `SMS_ALIYUN_CODE_PARAMETER` 调整。RAM 用户需有 `dysms:SendSms` 权限，签名需完成运营商实名报备。使用官方 SDK，不自动重试发送；最终送达查看阿里云回执。详情见 [阿里云配置](../backend/README.md#阿里云短信)。
+
+启用创蓝验证码注册时，在后端 `.env` 设置 `SMS_MODE=chuanglan`，填写 `SMS_CHUANGLAN_ACCOUNT`、`SMS_CHUANGLAN_PASSWORD`、`SMS_CHUANGLAN_TEMPLATE_ID` 及至少 32 字符的稳定 `SMS_SECRET`。模板第一个且唯一变量为验证码，有效期文案为 5 分钟；未关联签名时另填 `SMS_CHUANGLAN_SIGNATURE=【已审核签名】`。确保验证码账号有额度、服务器出口 IP 在允许名单内。详情见 [后端短信配置](../backend/README.md#手机号注册与真实短信)。
+
 账号分为管理员、校长、老师、可学习用户、普通用户和政府账号。登录后自动进入对应工作台，账户页可查看权限范围。普通用户可下单提交人工购买凭证，管理员核实后开通全站学习；退款操作只记录已在原交易渠道完成的人工退款。
 
 Python 标准库在浏览器隔离环境运行，运行文件随包提供，不依赖外部 CDN。`/python-runtime/` 必须保留 WASM/MJS MIME 类型及 CORS 响应头，其他 API 不开放跨域。积木支持移动、转向、文字、等待、有限重复和边缘反弹；三维编辑支持基础零件、参数修改、保存和 STL 导出。

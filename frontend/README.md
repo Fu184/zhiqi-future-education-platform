@@ -55,7 +55,7 @@ Vue 3 + Vite + Vue Router。运行 `npm ci`、`npm run dev`，构建 `npm run bu
 | src/config/portal.js、site.js | 导航、分类及网站信息；已发布设置可更新公开资料 |
 | src/data/homeSections.js、topicContent.js | 初始栏目和未发布时的专题指引 |
 | src/style.css、src/styles/account.css、src/styles/admin.css | 门户、账户与后台样式 |
-| img/ | 原始照片、WebP 和素材来源说明 |
+| img/ | 按品牌、轮播、资讯、课程、产品、赛事、教师和摄影分类的素材，详见 img/README.md |
 
 个人作品、章节进度、收藏、任务和订单保存到后端。旧浏览器演示缓存不作为业务数据来源。公开课程介绍不包含受保护正文/附件，公开作品不包含源码；路由与服务端分别校验权限。
 
@@ -83,6 +83,6 @@ node scripts/admin-smoke.mjs
 
 后台“网站设置”维护已核实的运营、联系和备案资料。前端 `.env.local` 的 `VITE_` 字段仅用于公开信息的备用值，所有值都会进入构建，不能填写密钥。AI 令牌只放后端配置。
 
-页面静态图片位于 `img/`，原始 `DSC_4070.jpg` 保留在 frontend 根目录，对应 WebP 位于 `img/`。上传文件位于后端素材目录，需与数据库共同备份。
+页面静态图片按用途分类保存在 `img/`。首页使用裁切透明留白并压缩后的 WebP，原图按英文语义名称保存在 `img/originals/`；旧摄影素材归入 `img/photography/` 和 `img/banners/archive/`。首页素材入口为 `src/data/homeAssets.js`，目录和命名说明见 `img/README.md`，对应原始文件见 `img/asset-manifest.json`。在项目根目录执行 `python scripts/prepare-home-assets.py` 可重新生成首页图片，执行 `python scripts/optimize-portal-images.py` 可重新生成旧摄影 WebP。上传文件位于后端素材目录，需与数据库共同备份。
 
 数据库结构及用途见 [SQL 说明](../backend/sql/README.md)。

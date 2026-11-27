@@ -58,6 +58,7 @@ class PlatformApiTest {
     private static final String PASSWORD = "Test-password-123";
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+    @Autowired PlatformProperties properties;
     @Autowired JdbcTemplate jdbc;
     @Autowired com.zhiqi.platform.common.DatabaseDialect dialect;
     @Autowired UserRepository users;
@@ -278,7 +279,7 @@ class PlatformApiTest {
                         true,
                         "https://education.example",
                         null,
-                        new PlatformProperties.Sms("disabled", "", "", ""));
+                        new PlatformProperties.Sms("disabled", "", "", "", null, null));
         var service = new SmsService(null, null, null, config, null, null);
         assertDoesNotThrow(service::validateConfiguration);
         assertFalse(service.available());
@@ -577,6 +578,65 @@ class PlatformApiTest {
     }
 
     @Test
+    void pendingSmsCannotBeVerifiedUntilDeliveryIsAccepted() throws Exception {
+        var entered = new java.util.concurrent.CountDownLatch(1);
+        var accepted = new java.util.concurrent.CountDownLatch(1);
+        var deliveredCode = new java.util.concurrent.atomic.AtomicReference<String>();
+        var gateway =
+                new SmsGateway(properties, mapper) {
+                    @Override
+                    public void send(String phone, String code) {
+                        deliveredCode.set(code);
+                        entered.countDown();
+                        try {
+                            assertTrue(accepted.await(5, java.util.concurrent.TimeUnit.SECONDS));
+                        } catch (InterruptedException error) {
+                            Thread.currentThread().interrupt();
+                            throw new RuntimeException(error);
+                        }
+                    }
+                };
+        var repository = new com.zhiqi.platform.sms.SmsRepository(jdbc, dialect);
+        var service =
+                new SmsService(repository, users, limits, properties, gateway, transactions);
+        var executor = Executors.newSingleThreadExecutor();
+        String phone = "13900000401";
+        var sending =
+                CompletableFuture.supplyAsync(() -> service.send(phone, "pending-ip"), executor);
+        try {
+            assertTrue(entered.await(3, java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(0, repository.find(phone).expiresAt());
+            assertEquals(
+                    400,
+                    assertThrows(
+                                    ApiException.class,
+                                    () -> service.verify(phone, deliveredCode.get()))
+                            .getStatus());
+            assertEquals(0, repository.find(phone).attempts());
+            long beforeAcceptance = System.currentTimeMillis();
+            accepted.countDown();
+            var result = sending.get(3, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals(300, result.get("expiresIn"));
+            assertTrue(repository.find(phone).expiresAt() >= beforeAcceptance + 300000);
+            assertDoesNotThrow(() -> service.verify(phone, deliveredCode.get()));
+        } finally {
+            accepted.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void oldSmsDeliveryCannotActivateOrDeleteNewReservation() {
+        var repository = new com.zhiqi.platform.sms.SmsRepository(jdbc, dialect);
+        String phone = "13900000402";
+        repository.reserve(phone, "new-hash", 0, 2000);
+        repository.activate(phone, 1000, System.currentTimeMillis() + 300000);
+        repository.release(phone, 1000);
+        assertEquals("new-hash", repository.find(phone).hash());
+        assertEquals(0, repository.find(phone).expiresAt());
+    }
+
+    @Test
     void failedSmsDeliveryReleasesReservationAndWebhookDoesNotExposeCodes() {
         var config =
                 new PlatformProperties(
@@ -587,7 +647,9 @@ class PlatformApiTest {
                                 "webhook",
                                 "gateway-test-secret",
                                 "https://sms.example.test/send",
-                                "token"));
+                                "token",
+                                null,
+                                null));
         var lastCode = new java.util.concurrent.atomic.AtomicReference<String>();
         var success = new java.util.concurrent.atomic.AtomicBoolean();
         var gateway =
@@ -628,7 +690,7 @@ class PlatformApiTest {
                         true,
                         "https://education.example",
                         null,
-                        new PlatformProperties.Sms("console", "a".repeat(32), "", ""));
+                        new PlatformProperties.Sms("console", "a".repeat(32), "", "", null, null));
         assertThrows(
                 ApiException.class,
                 () ->
@@ -640,7 +702,7 @@ class PlatformApiTest {
                         "http://education.example",
                         null,
                         new PlatformProperties.Sms(
-                                "webhook", "short", "https://sms.example", "token"));
+                                "webhook", "short", "https://sms.example", "token", null, null));
         assertThrows(
                 ApiException.class,
                 () -> new SmsService(null, null, null, weak, null, null).validateConfiguration());

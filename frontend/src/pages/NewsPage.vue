@@ -41,7 +41,11 @@ const { keyword, newsCategory, filteredNews, newsTabs } = useNews()
         </button>
       </div>
       <label class="search-field">
-        <Search :size="17" /><input v-model="keyword" placeholder="搜索新闻" />
+        <Search :size="17" /><input
+          v-model="keyword"
+          aria-label="搜索新闻"
+          placeholder="搜索新闻"
+        />
       </label>
     </div>
     <div class="news-list">
@@ -49,7 +53,12 @@ const { keyword, newsCategory, filteredNews, newsTabs } = useNews()
         v-for="item in filteredNews"
         :key="item.id"
         class="news-row"
+        role="button"
+        tabindex="0"
+        :aria-label="`阅读资讯：${item.title}`"
         @click="dialog = { kind: 'news', item }"
+        @keydown.enter.prevent="dialog = { kind: 'news', item }"
+        @keydown.space.prevent="dialog = { kind: 'news', item }"
       >
         <span class="news-row-date">{{ item.date }}</span>
         <div>
